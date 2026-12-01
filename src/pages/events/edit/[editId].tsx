@@ -1,13 +1,12 @@
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import Head from 'next/head';
-import Image from 'next/image';
+import EventPoster from '@/components/EventPoster';
 import { Event } from '@/interfaces/interfaces';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { DEFAULT_REGION, MUSIC_REGIONS, getRegionLabel } from '@/constants/regions';
 import { canManageEvent } from '@/util/eventPermissions';
-import { getEventImageSrc } from '@/util/getEventImageSrc';
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL!;
 
 const EditEventPage = () => {
@@ -253,13 +252,7 @@ const EditEventPage = () => {
         {eventData.poster && !removePoster && (
           <div className="mt-4">
             <p className="text-sm text-gray-400 mb-2">Current Poster:</p>
-            <Image
-              src={getEventImageSrc(eventData.poster)}
-              alt="Poster"
-              width={300}
-              height={300}
-              className="rounded shadow"
-            />
+            <EventPoster posterUrl={eventData.poster} title={eventData.title} variant="square" fit="contain" className="max-w-[300px]" />
             <label className="mt-2 inline-flex items-center space-x-2">
               <input
                 type="checkbox"

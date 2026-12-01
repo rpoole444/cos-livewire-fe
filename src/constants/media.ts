@@ -1,1 +1,1 @@
-export const DEFAULT_EVENT_POSTER = '/images/event-placeholder.png';
+export const DEFAULT_EVENT_POSTER = '/images/event-placeholder.webp';
