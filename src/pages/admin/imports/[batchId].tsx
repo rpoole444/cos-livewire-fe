@@ -82,6 +82,15 @@ type ImportEvent = {
   }>;
 };
 
+type AutomationReviewLine = {
+  line: string;
+  date?: string;
+  reason: string;
+  existing_event_id?: number;
+  old_start_time?: string;
+  start_time?: string;
+};
+
 type BatchPayload = {
   batch?: {
     id: number;
@@ -91,6 +100,7 @@ type BatchPayload = {
   };
   canPromote?: boolean;
   events?: ImportEvent[];
+  automationReviewLines?: AutomationReviewLine[];
 };
 
 type StatusTone = 'success' | 'error';
@@ -108,6 +118,11 @@ const warningLabel = (warning: string) => {
     multiple_artists: 'Multiple artists',
     multiple_times: 'Multiple times',
     artist_missing: 'Artist missing',
+    automation_possible_time_correction: 'Possible time change to an existing show',
+    automation_conflicting_existing_listing: 'Conflicts with an existing listing',
+    automation_unverified_venue: 'Venue match needs review',
+    automation_parser_warning: 'Source listing needs review',
+    automation_multiple_start_times_in_issue: 'Multiple times for this listing',
   };
   return labels[warning] || warning;
 };
@@ -192,6 +207,7 @@ const AdminImportBatchPage = () => {
   const batchId = Array.isArray(router.query.batchId) ? router.query.batchId[0] : router.query.batchId;
   const source = Array.isArray(router.query.source) ? router.query.source[0] : router.query.source || 'moondog';
   const [events, setEvents] = useState<ImportEvent[]>([]);
+  const [automationReviewLines, setAutomationReviewLines] = useState<AutomationReviewLine[]>([]);
   const [canPromote, setCanPromote] = useState(false);
   const [isLoadingEvents, setIsLoadingEvents] = useState(true);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -245,6 +261,8 @@ const AdminImportBatchPage = () => {
       }
       setEvents(Array.isArray(data.events) ? data.events : []);
       setCanPromote(Boolean(data.canPromote));
+      const lines = data.automationReviewLines;
+      setAutomationReviewLines(Array.isArray(lines) ? lines : []);
     } catch (error) {
       console.error('Failed to load import batch', error);
       setStatusMessage('Unable to load this import batch.');
@@ -585,6 +603,32 @@ const AdminImportBatchPage = () => {
             >
               {statusMessage}
             </p>
+          )}
+
+          {canPromote && automationReviewLines.length > 0 && (
+            <details className="rounded-2xl border border-slate-800 bg-slate-950/70 p-5">
+              <summary className="cursor-pointer font-semibold">
+                Moondog exceptions ({automationReviewLines.length})
+              </summary>
+              <p className="mt-2 text-sm text-slate-400">
+                Check these against the newsletter or venue. Edit an existing event for a verified correction rather than adding a second copy.
+              </p>
+              <ul className="mt-4 space-y-3 text-sm">
+                {automationReviewLines.map((entry, index) => (
+                  <li key={index} className="border-t border-slate-800 pt-3">
+                    <p className="break-words">{entry.line}</p>
+                    <p className="mt-1 text-slate-400">
+                      {entry.date ? entry.date.slice(0, 10) + ' · ' : ''}
+                      {readinessLabel(entry.reason)}
+                      {entry.old_start_time && entry.start_time ? ` · ${entry.old_start_time.slice(0, 5)} to ${entry.start_time.slice(0, 5)}` : ''}
+                      {Number.isInteger(entry.existing_event_id) && (
+                        <> · <Link href={`/events/edit/${entry.existing_event_id}`} className="text-emerald-400 underline">Open existing event</Link></>
+                      )}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </details>
           )}
 
           <section className="rounded-3xl border border-slate-800/70 bg-slate-950/60 p-8">
