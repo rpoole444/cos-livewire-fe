@@ -1,8 +1,7 @@
 import dayjs, { Dayjs } from "dayjs";
-import React, { useState, useEffect } from "react";
+import React, { useMemo, useState, useEffect } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { generateDate, months } from "../util/calendar";
-import cn from "../util/cn";
-import { GrFormNext, GrFormPrevious } from "react-icons/gr";
 import { CustomEvent } from "@/interfaces/interfaces";
 import { parseLocalDayjs } from "@/util/dateHelper";
 
@@ -10,147 +9,86 @@ interface CalendarProps {
   currentDate: Dayjs;
   onDateSelect: (date: Dayjs) => void;
   events: CustomEvent[];
+  today?: Dayjs;
+  showEventCounts?: boolean;
 }
 
 export default function Calendar({
-  currentDate,
-  onDateSelect,
-  events,
+  currentDate, onDateSelect, events, today = dayjs().startOf("day"), showEventCounts = true,
 }: CalendarProps) {
   const days = ["S", "M", "T", "W", "T", "F", "S"];
-  const [viewDate, setViewDate] = useState<Dayjs>(currentDate);
+  const [viewDate, setViewDate] = useState(currentDate);
+  const [showMonth, setShowMonth] = useState(false);
+  const currentKey = currentDate.format("YYYY-MM-DD");
+  useEffect(() => { setViewDate(dayjs(currentKey)); }, [currentKey]);
 
-  useEffect(() => {
-    setViewDate(currentDate);
-  }, [currentDate]);
-
-  const handleNext = () => {
-    const newDate = viewDate.add(1, "month");
-    setViewDate(newDate);
-  };
-
-  const handlePrevious = () => {
-    const newDate = viewDate.subtract(1, "month");
-    setViewDate(newDate);
-  };
-
-  const handleToday = () => {
-    const now = dayjs().startOf("day");
-    setViewDate(now);
-    onDateSelect(now);
-  };
-
-  const getEventsForDate = (date: Dayjs) => {
-    if (!events || events.length === 0) return [];
-
-    return events.filter((event) => {
-      const eventDate = parseLocalDayjs(event.date);
-      if (!eventDate.isValid()) return false;
-      return eventDate.isSame(date, "day");
+  const eventDayMap = useMemo(() => {
+    const days = new Map<string, string[]>();
+    events.forEach(event => {
+      const day = parseLocalDayjs(event.date);
+      if (!day.isValid()) return;
+      const key = day.format("YYYY-MM-DD");
+      days.set(key, [...(days.get(key) || []), event.title]);
     });
+    return days;
+  }, [events]);
+
+  const move = (direction: number, units: 'month' | 'week') => setViewDate(previous => previous.add(direction, units));
+
+  const buttonForDate = (date: Dayjs, inMonth = true, compact = false) => {
+    const key = date.format("YYYY-MM-DD");
+    const titles = eventDayMap.get(key) || [];
+    const hasEvents = showEventCounts && titles.length > 0;
+    const selected = currentDate.isSame(date, 'day');
+    const isToday = today.isSame(date, 'day');
+    const name = hasEvents ? `Events on ${date.format("MMM D")}: ${titles.join(", ")}`
+      : `${date.format("ddd, MMM D, YYYY")}${showEventCounts ? "; no scheduled events" : ""}`;
+    return (
+      <button type="button" key={key} onClick={() => onDateSelect(date)}
+        aria-label={name} aria-pressed={selected} aria-current={isToday ? 'date' : undefined}
+        title={hasEvents ? titles.join(", ") : undefined}
+        className={`relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${compact ? "py-2" : ""} ${selected ? "border-accent bg-accent text-accent-contrast" : inMonth ? "border-transparent text-foreground hover:bg-subtle" : "border-transparent text-muted hover:bg-subtle"} ${isToday && !selected ? "border-line" : ""}`}>
+        {compact && <span className="text-[10px] font-medium">{date.format("ddd")}</span>}
+        <span>{date.date()}</span>
+        <span className={`h-1.5 w-1.5 rounded-full ${hasEvents ? selected ? "bg-accent-contrast" : "bg-accent" : "bg-transparent"}`} aria-hidden="true" />
+      </button>
+    );
   };
 
   return (
-    <div className="text-ivory">
-      {/* Header & Navigation */}
-      <div className="flex justify-between items-center mb-3">
-        <h2 className="agg-display text-xl font-semibold text-sun-gold">
-          {months[viewDate.month()]} {viewDate.year()}
-        </h2>
-        <div className="flex items-center gap-3 text-ivory/70">
-          <button
-            type="button"
-            onClick={handlePrevious}
-            aria-label="Previous"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-transparent hover:border-gold/50 hover:text-sun-gold"
-          >
-            <GrFormPrevious className="w-6 h-6" />
+    <div className="min-w-0 text-foreground">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h2 className="agg-display text-lg font-semibold">{months[viewDate.month()]} {viewDate.year()}</h2>
+        <div className="flex items-center gap-1">
+          {[-1, 1].map(direction => {
+            const Icon = direction === -1 ? ChevronLeft : ChevronRight;
+            return <button key={direction} type="button" aria-label={direction === -1 ? 'Previous month' : 'Next month'}
+              onClick={() => move(direction, 'month')}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-accent hover:bg-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+              <Icon className="h-5 w-5" aria-hidden="true" />
+            </button>;
+          })}
+        </div>
+      </div>
+      <div className="lg:hidden">
+        <div className="mb-2 grid grid-cols-7 gap-1">
+          {Array.from({ length: 7 }, (_, i) => buttonForDate(viewDate.startOf("week").add(i, 'day'), true, true))}
+        </div>
+        <div className="flex items-center justify-between">
+          <button aria-label="Previous week" onClick={() => move(-1, 'week')} className="h-11 min-w-11 rounded-lg text-accent hover:bg-subtle"><ChevronLeft className="mx-auto h-5 w-5" aria-hidden="true" /></button>
+          <button type="button" aria-expanded={showMonth} onClick={() => setShowMonth(value => !value)} className="min-h-11 text-xs font-bold text-accent hover:underline">
+            {showMonth ? "Hide month" : "Show full month"}
           </button>
-          <button
-            onClick={handleToday}
-            className="border border-gold/50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-ivory/70 transition hover:border-sun-gold hover:text-sun-gold"
-          >
-            Today
-          </button>
-          <button
-            type="button"
-            onClick={handleNext}
-            aria-label="Next"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-transparent hover:border-gold/50 hover:text-sun-gold"
-          >
-            <GrFormNext className="w-6 h-6" />
-          </button>
+          <button aria-label="Next week" onClick={() => move(1, 'week')} className="h-11 min-w-11 rounded-lg text-accent hover:bg-subtle"><ChevronRight className="mx-auto h-5 w-5" aria-hidden="true" /></button>
         </div>
       </div>
-
-      {/* Calendar Days */}
-      <div className="mb-2 grid grid-cols-7 gap-2 text-center text-sm font-bold text-alpine">
-        {days.map((day, i) => (
-          <div key={i}>{day}</div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-7 gap-1 text-sm">
-        {generateDate(viewDate.month(), viewDate.year()).map(({ date, currentMonth }, index) => {
-          const eventsForDate = getEventsForDate(date);
-          const hasEvents = eventsForDate.length > 0;
-          const title = hasEvents
-            ? eventsForDate.map((e) => e.title).join(", ")
-            : undefined;
-          const isSelected = currentDate.isSame(date, "day");
-          const isToday = dayjs().startOf("day").isSame(date, "day");
-
-          return (
-            <div key={index} className="p-2 text-center">
-              <button
-                onClick={() => onDateSelect(date)}
-                className={cn(
-                  "relative rounded-full w-10 h-10 flex items-center justify-center transition select-none border border-transparent text-sm font-semibold",
-                  currentMonth ? "text-ivory" : "text-ivory/20",
-                  isSelected
-                    ? "bg-gold text-black shadow shadow-gold/30"
-                    : "hover:border-gold/60 hover:text-sun-gold",
-                  hasEvents &&
-                    "ring-2 ring-alpine/80 ring-offset-2 ring-offset-[#11130e]",
-                  isToday &&
-                    "outline outline-2 outline-sun-gold/70 outline-offset-2"
-                )}
-                aria-label={
-                  hasEvents
-                    ? `Events on ${date.format("MMM D")}: ${title}`
-                    : `No events on ${date.format("MMM D")}`
-                }
-                title={title}
-                aria-pressed={isSelected}
-              >
-                {date.date()}
-              </button>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="mt-3 text-xs text-ivory/45">
-        Showing events for{" "}
-        <span className="font-semibold text-ivory">
-          {currentDate.format("dddd, MMM D, YYYY")}
-        </span>
-      </div>
-
-      <div className="mt-4 space-y-1 text-sm text-ivory/60">
-        <div className="flex items-center gap-2">
-          <span className="inline-block h-3 w-3 rounded-full border border-sun-gold"></span>
-          <span>Today</span>
+      <div className={showMonth ? "block" : "hidden lg:block"}>
+        <div aria-hidden="true" className="grid grid-cols-7 gap-1 text-center text-xs font-bold text-muted">
+          {days.map((day, i) => <div key={i}>{day}</div>)}
         </div>
-        <div className="flex items-center gap-2">
-          <span className="inline-block h-3 w-3 rounded-full border-2 border-alpine"></span>
-          <span>Has events</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="inline-block h-3 w-3 rounded-full bg-gold"></span>
-          <span>Selected</span>
-        </div>
+        <div className="mt-2 grid grid-cols-7 gap-1">{generateDate(viewDate.month(), viewDate.year()).map(({ date, currentMonth }) => buttonForDate(date, currentMonth))}</div>
       </div>
+      {showEventCounts && <p className="mt-3 flex items-center gap-2 text-xs text-muted"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-accent" /> Shows scheduled</p>}
     </div>
   );
 }

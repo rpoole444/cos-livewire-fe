@@ -130,7 +130,7 @@ const ResponsiveMediaEmbed = ({
   title: string;
 }) => {
   const baseWrapper =
-    'w-full max-w-4xl mx-auto mt-3 overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/40';
+    'w-full max-w-4xl mx-auto mt-3 overflow-hidden rounded-2xl border border-line bg-surface';
   const heightClasses =
     provider === 'soundcloud'
       ? 'h-[300px] sm:h-[360px] lg:h-[420px]'
@@ -453,16 +453,16 @@ const ArtistProfilePage = ({ artist }: Props) => {
         <Head>
           <title>{pageTitle}</title>
         </Head>
-        <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4 py-16 text-slate-200">
-          <div className="w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900/70 p-8 text-center shadow-2xl shadow-black/40">
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-emerald-400">Pro Page</p>
-            <h1 className="mt-2 text-3xl font-semibold text-white">Profile not found</h1>
-            <p className="mt-3 text-sm text-slate-400">
+        <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-16 text-foreground">
+          <div className="w-full max-w-md rounded-3xl border border-line bg-subtle p-8 text-center shadow-2xl shadow-black/5">
+            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-link">Pro Page</p>
+            <h1 className="mt-2 text-3xl font-semibold text-foreground">Profile not found</h1>
+            <p className="mt-3 text-sm text-muted">
               This Pro page isn&apos;t available. Browse the directory to discover Alpine Groove Guide artists, venues, and promoters.
             </p>
             <Link
               href="/artists"
-              className="mt-6 inline-flex w-full items-center justify-center rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-500/40 transition hover:-translate-y-[1px] hover:bg-emerald-400 active:translate-y-0"
+              className="mt-6 inline-flex w-full items-center justify-center rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-accent-contrast shadow-lg shadow-emerald-500/40 transition hover:-translate-y-[1px] hover:bg-accent active:translate-y-0"
             >
               View artist directory
             </Link>
@@ -622,10 +622,10 @@ const ArtistProfilePage = ({ artist }: Props) => {
           />
         </Head>
 
-        <main className="min-h-screen bg-slate-950 px-4 py-10 text-slate-50">
-          <section className="mx-auto max-w-6xl overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/75 shadow-2xl shadow-black/30">
+        <main className="min-h-screen bg-canvas px-4 py-10 text-foreground">
+          <section className="mx-auto max-w-6xl overflow-hidden rounded-3xl border border-line bg-subtle shadow-2xl shadow-black/5">
             <div className="grid gap-0 lg:grid-cols-[minmax(0,1.15fr)_minmax(360px,0.85fr)]">
-              <div className="relative min-h-[320px] bg-gradient-to-br from-slate-950 via-slate-900 to-black sm:min-h-[420px] lg:min-h-full">
+              <div className="relative min-h-[320px] bg-gradient-to-br from-surface via-subtle to-surface sm:min-h-[420px] lg:min-h-full">
                 <ProfileImage
                   src={artist.profile_image}
                   alt={artist.display_name}
@@ -638,44 +638,44 @@ const ArtistProfilePage = ({ artist }: Props) => {
 
               <div className="p-6 sm:p-8 lg:p-10">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border border-cyan-400/40 bg-cyan-500/10 px-3 py-1 text-xs font-black uppercase tracking-[0.18em] text-cyan-100">
+                  <span className="rounded-full border border-accent/40 bg-subtle px-3 py-1 text-xs font-black uppercase tracking-[0.18em] text-link">
                     Unclaimed venue
                   </span>
                   {artist.home_region && (
-                    <span className="rounded-full border border-amber-400/40 bg-amber-500/10 px-3 py-1 text-xs font-black uppercase tracking-[0.18em] text-amber-100">
+                    <span className="rounded-full border border-warning/50 bg-warning/10 px-3 py-1 text-xs font-black uppercase tracking-[0.18em] text-warning">
                       {getRegionLabel(artist.home_region)}
                     </span>
                   )}
                 </div>
 
-                <h1 className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+                <h1 className="mt-4 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
                   {artist.display_name}
                 </h1>
-                <p className="mt-4 text-sm leading-7 text-slate-300 sm:text-base">
+                <p className="mt-4 text-sm leading-7 text-foreground sm:text-base">
                   {shellDescription}
                 </p>
 
-                <div className="mt-6 space-y-3 rounded-2xl border border-slate-800 bg-slate-950/60 p-4 text-sm text-slate-300">
+                <div className="mt-6 space-y-3 rounded-2xl border border-line bg-surface p-4 text-sm text-foreground">
                   {shellLocation && (
                     <p className="flex gap-2">
-                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-amber-200" />
+                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
                       <span>{shellLocation}</span>
                     </p>
                   )}
                   {artist.venue_phone && (
                     <p className="flex gap-2">
-                      <Phone className="mt-0.5 h-4 w-4 shrink-0 text-emerald-200" />
+                      <Phone className="mt-0.5 h-4 w-4 shrink-0 text-link" />
                       <span>{artist.venue_phone}</span>
                     </p>
                   )}
                   {artist.website && (
                     <p className="flex gap-2">
-                      <ExternalLink className="mt-0.5 h-4 w-4 shrink-0 text-emerald-200" />
+                      <ExternalLink className="mt-0.5 h-4 w-4 shrink-0 text-link" />
                       <a
                         href={artist.website.startsWith('http') ? artist.website : `https://${artist.website}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-emerald-200 underline-offset-4 hover:underline"
+                        className="text-link underline-offset-4 hover:underline"
                       >
                         Venue website
                       </a>
@@ -683,20 +683,20 @@ const ArtistProfilePage = ({ artist }: Props) => {
                   )}
                 </div>
 
-                <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-950/40 p-4 text-sm text-slate-400">
+                <div className="mt-6 rounded-2xl border border-line bg-surface p-4 text-sm text-muted">
                   This is a lightweight venue listing created from community calendar data. Full venue tools, booking
                   details, embeds, and enhanced profile features unlock after the venue is claimed and completed.
                 </div>
 
-                <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-950/70 p-5">
+                <div className="mt-6 rounded-2xl border border-line bg-surface p-5">
                   <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                      <p className="text-xs font-black uppercase tracking-[0.24em] text-amber-200">
+                      <p className="text-xs font-black uppercase tracking-[0.24em] text-warning">
                         Public teaser schedule
                       </p>
-                      <h2 className="mt-2 text-xl font-semibold text-white">Upcoming at this venue</h2>
+                      <h2 className="mt-2 text-xl font-semibold text-foreground">Upcoming at this venue</h2>
                     </div>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-muted">
                       Showing up to 5 upcoming shows
                     </p>
                   </div>
@@ -710,7 +710,7 @@ const ArtistProfilePage = ({ artist }: Props) => {
                         return (
                           <div
                             key={event.id}
-                            className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 transition hover:border-emerald-400/50"
+                            className="rounded-xl border border-line bg-subtle p-3 transition hover:border-accent/40"
                           >
                             <div className="flex gap-3">
                               <Link href={`/eventRouter/${event.slug}`} className="shrink-0">
@@ -723,17 +723,17 @@ const ArtistProfilePage = ({ artist }: Props) => {
                                 />
                               </Link>
                               <div className="min-w-0 flex-1">
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-emerald-300">
+                                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-link">
                                   {dateLine}
                                 </p>
                                 <Link
                                   href={`/eventRouter/${event.slug}`}
-                                  className="mt-1 block text-sm font-semibold leading-tight text-white underline-offset-4 hover:underline"
+                                  className="mt-1 block text-sm font-semibold leading-tight text-foreground underline-offset-4 hover:underline"
                                 >
                                   {event.title}
                                 </Link>
                                 {(event.venue_name || event.location) && (
-                                  <p className="mt-1 text-xs text-slate-400">
+                                  <p className="mt-1 text-xs text-muted">
                                     {[event.venue_name, event.location].filter(Boolean).join(' · ')}
                                   </p>
                                 )}
@@ -742,7 +742,7 @@ const ArtistProfilePage = ({ artist }: Props) => {
                                     href={ticketUrl}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="mt-2 inline-flex text-xs font-semibold text-amber-100 underline-offset-4 hover:underline"
+                                    className="mt-2 inline-flex text-xs font-semibold text-warning underline-offset-4 hover:underline"
                                   >
                                     Tickets / info
                                   </a>
@@ -754,25 +754,25 @@ const ArtistProfilePage = ({ artist }: Props) => {
                       })}
                     </div>
                   ) : (
-                    <p className="mt-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-sm leading-6 text-slate-400">
+                    <p className="mt-4 rounded-xl border border-line bg-subtle p-4 text-sm leading-6 text-muted">
                       No upcoming shows listed yet. Claim this venue to add and manage your schedule.
                     </p>
                   )}
                 </div>
 
-                <div className="mt-4 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-5">
-                  <p className="text-xs font-black uppercase tracking-[0.24em] text-emerald-200">Manage this venue?</p>
-                  <h2 className="mt-2 text-xl font-semibold text-white">Is this your venue?</h2>
-                  <p className="mt-2 text-sm leading-6 text-emerald-50/80">
+                <div className="mt-4 rounded-2xl border border-accent/40 bg-accent/10 p-5">
+                  <p className="text-xs font-black uppercase tracking-[0.24em] text-link">Manage this venue?</p>
+                  <h2 className="mt-2 text-xl font-semibold text-foreground">Is this your venue?</h2>
+                  <p className="mt-2 text-sm leading-6 text-link">
                     Claim this page to manage your profile, show your full schedule, and embed your calendar anywhere.
                   </p>
                   <Link
                     href={shellClaimHref}
-                    className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-emerald-400 px-4 py-3 text-sm font-black text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-300 sm:w-auto"
+                    className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-accent px-4 py-3 text-sm font-black text-accent-contrast shadow-lg shadow-emerald-500/20 transition hover:bg-accent sm:w-auto"
                   >
                     Claim this venue
                   </Link>
-                  <p className="mt-3 text-xs leading-5 text-emerald-50/60">
+                  <p className="mt-3 text-xs leading-5 text-link">
                     You&apos;ll need a free account, a venue image, and basic address details to submit the claim.
                   </p>
                 </div>
@@ -788,7 +788,7 @@ const ArtistProfilePage = ({ artist }: Props) => {
                   )}
                   <Link
                     href={`/venues/${artist.home_region || 'colorado-springs'}`}
-                    className="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-emerald-400/60 hover:text-white"
+                    className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-foreground transition hover:border-accent/40 hover:text-foreground"
                   >
                     Browse venues
                   </Link>
@@ -832,9 +832,9 @@ const ArtistProfilePage = ({ artist }: Props) => {
         />
       </Head>
 
-      <div className="relative min-h-screen overflow-hidden bg-[#050806] px-4 py-8 text-slate-50">
+      <div className="relative min-h-screen overflow-hidden bg-[#050806] px-4 py-8 text-foreground">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_12%_8%,rgba(224,184,97,0.18),transparent_34%),radial-gradient(circle_at_82%_18%,rgba(79,120,112,0.18),transparent_32%),linear-gradient(180deg,rgba(11,12,9,0),rgba(11,12,9,0.75))]" />
-        <div className="pointer-events-none absolute left-1/2 top-0 h-px w-[80vw] -translate-x-1/2 bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
+        <div className="pointer-events-none absolute left-1/2 top-0 h-px w-[80vw] -translate-x-1/2 bg-gradient-to-r from-transparent via-accent/10 to-transparent" />
         <div className="relative mx-auto flex max-w-6xl flex-col gap-8">
           {showPendingBanner && (
             <div className="rounded bg-yellow-400 p-3 text-center text-sm font-medium text-black shadow">
@@ -842,17 +842,17 @@ const ArtistProfilePage = ({ artist }: Props) => {
             </div>
           )}
           {showTrialToast && isOwner && (
-            <div className="rounded bg-green-600 p-2 text-center text-sm text-white shadow">✅ Your Alpine Pro trial is active.</div>
+            <div className="rounded border border-accent/40 bg-subtle p-2 text-center text-sm text-link shadow">✅ Your Alpine Pro trial is active.</div>
           )}
           {communityAccessActive && (
-            <div className="rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-3 text-center text-sm text-emerald-100 shadow">
+            <div className="rounded-2xl border border-accent/40 bg-accent/10 p-3 text-center text-sm text-link shadow">
               {COMMUNITY_ARTIST_ACCESS_LABEL}. This profile is available while community access is open.
             </div>
           )}
           {isGated && (
-            <div className="rounded bg-slate-800 p-3 text-center text-sm text-blue-300 shadow">
+            <div className="rounded bg-subtle p-3 text-center text-sm text-link shadow">
               📣 This profile is locked because the Alpine Pro membership isn’t active.{' '}
-              <Link href="/upgrade" className="underline hover:text-blue-200">
+              <Link href="/upgrade" className="underline hover:text-link">
                 Learn more about Alpine Pro
               </Link>
               .
@@ -861,12 +861,12 @@ const ArtistProfilePage = ({ artist }: Props) => {
 
           <TrialBanner artist_user_id={artist.user_id || undefined} trial_ends_at={artist.trial_ends_at} is_pro={isProAccess} />
 
-          <section className="agg-corner-frame relative overflow-hidden border border-gold/40 bg-gradient-to-br from-[#192018] via-black to-[#0b0c09] p-5 shadow-2xl shadow-black/50 sm:p-7">
-            <div className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-gold/10 blur-3xl" />
+          <section className="agg-corner-frame relative overflow-hidden border border-accent/40 bg-surface p-5 shadow-2xl shadow-black/5 sm:p-7">
+            <div className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-accent/10 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-28 left-12 h-72 w-72 rounded-full bg-alpine/10 blur-3xl" />
             <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center">
               <div className="flex flex-1 flex-col gap-6 sm:flex-row sm:items-start">
-                <div className="mx-auto flex h-44 w-44 shrink-0 items-center justify-center overflow-hidden rounded-[2rem] bg-slate-900 shadow-2xl shadow-black/50 ring-1 ring-gold/30 sm:mx-0 lg:h-56 lg:w-56">
+                <div className="mx-auto flex h-44 w-44 shrink-0 items-center justify-center overflow-hidden rounded-[2rem] bg-subtle shadow-2xl shadow-black/5 ring-1 ring-accent/40 sm:mx-0 lg:h-56 lg:w-56">
                   <ProfileImage
                     src={artist.profile_image}
                     alt={artist.display_name}
@@ -878,47 +878,47 @@ const ArtistProfilePage = ({ artist }: Props) => {
                 </div>
                 <div className="flex-1 space-y-4">
                   <div className="flex flex-wrap items-center gap-3">
-                    <h1 className="agg-display text-4xl font-semibold leading-[0.95] text-sun-gold drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)] sm:text-5xl lg:text-6xl">{artist.display_name}</h1>
-                    <span className="inline-flex items-center gap-1.5 border border-alpine/60 bg-pine/50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-mist">
+                    <h1 className="agg-display text-4xl font-semibold leading-[0.95] text-accent drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)] sm:text-5xl lg:text-6xl">{artist.display_name}</h1>
+                    <span className="inline-flex items-center gap-1.5 border border-accent/40 bg-subtle px-3 py-1 text-xs font-bold uppercase tracking-wider text-foreground">
                       {isVenue && <Building2 className="h-3.5 w-3.5" />}
                       {profileLabel}
                     </span>
                     {artist.home_region && (
-                      <span className="inline-flex items-center gap-1.5 border border-gold/50 bg-gold/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-sun-gold">
+                      <span className="inline-flex items-center gap-1.5 border border-accent/40 bg-accent/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-accent">
                         {getRegionLabel(artist.home_region)}
                       </span>
                     )}
                     {isProAccess && (
-                      <span className="rounded-full border border-emerald-400/70 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-200">
+                      <span className="rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-xs font-semibold text-link">
                         Alpine Pro
                       </span>
                     )}
                     {isTrialAccess && (
-                      <span className="rounded-full border border-blue-400/70 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-100">
+                      <span className="rounded-full border border-accent/40 bg-subtle px-3 py-1 text-xs font-semibold text-link">
                         Trial
                       </span>
                     )}
                     {isGated && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/60 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-100">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-warning/50 bg-warning/10 px-3 py-1 text-xs font-semibold text-warning">
                         🔒 Profile locked
                       </span>
                     )}
                   </div>
                   {isVenue && venueLocation && (
-                    <p className="flex items-center gap-2 text-sm font-semibold text-alpine">
+                    <p className="flex items-center gap-2 text-sm font-semibold text-link">
                       <MapPin className="h-4 w-4" />
                       {venueLocation}
                     </p>
                   )}
                   {artist.bio ? (
-                    <p className="max-w-3xl text-base leading-8 text-ivory/78">{artist.bio}</p>
+                    <p className="max-w-3xl text-base leading-8 text-foreground">{artist.bio}</p>
                   ) : (
-                    <p className="max-w-3xl text-base leading-8 text-ivory/55">This {profileType} hasn&apos;t added a bio yet.</p>
+                    <p className="max-w-3xl text-base leading-8 text-foreground">This {profileType} hasn&apos;t added a bio yet.</p>
                   )}
                   {artist.genres.length > 0 && (
                     <div className="flex flex-wrap gap-2">
                       {artist.genres.map((genre) => (
-                        <span key={genre} className="rounded-full border border-alpine/35 bg-alpine/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-mist">
+                        <span key={genre} className="rounded-full border border-accent/40 bg-alpine/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-foreground">
                           {genre}
                         </span>
                       ))}
@@ -926,14 +926,14 @@ const ArtistProfilePage = ({ artist }: Props) => {
                   )}
                 </div>
               </div>
-              <div className="w-full rounded-[1.5rem] border border-gold/25 bg-black/45 p-5 shadow-xl shadow-black/30 lg:max-w-sm">
-                <h3 className="text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">
+              <div className="w-full rounded-[1.5rem] border border-accent/40 bg-surface p-5 shadow-xl shadow-black/5 lg:max-w-sm">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.3em] text-muted">
                   {isVenue ? 'Booking / Venue Contact' : 'Contact / Book'}
                 </h3>
                 <div className="mt-3 space-y-3">
                   {bookingEmail &&
                     (shouldBlur ? (
-                      <div className="rounded-2xl border border-slate-800 bg-slate-900 px-4 py-3 text-center text-sm font-semibold text-slate-300 opacity-60">
+                      <div className="rounded-2xl border border-line bg-subtle px-4 py-3 text-center text-sm font-semibold text-foreground opacity-60">
                         Contact / Book
                       </div>
                     ) : (
@@ -944,7 +944,7 @@ const ArtistProfilePage = ({ artist }: Props) => {
                           setInquiryOpen((open) => !open);
                           trackArtistEvent('contact_click');
                         }}
-                        className="inline-flex w-full items-center justify-center rounded-2xl border border-emerald-400/60 bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-emerald-200 transition hover:border-emerald-300 hover:bg-emerald-500/20"
+                        className="inline-flex w-full items-center justify-center rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm font-semibold text-link transition hover:border-accent hover:bg-accent/10"
                       >
                         {isVenue ? 'Send venue inquiry' : 'Send booking inquiry'}
                       </button>
@@ -956,7 +956,7 @@ const ArtistProfilePage = ({ artist }: Props) => {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => trackArtistEvent('website_click')}
-                      className={`rounded-2xl border border-slate-700 px-4 py-3 text-center text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white ${
+                      className={`rounded-2xl border border-line px-4 py-3 text-center text-sm font-semibold text-foreground transition hover:border-accent hover:text-accent ${
                         shouldBlur || !artist.website ? 'pointer-events-none opacity-60 blur-[1px]' : ''
                       }`}
                     >
@@ -967,7 +967,7 @@ const ArtistProfilePage = ({ artist }: Props) => {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => trackArtistEvent('tip_click')}
-                      className={`rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-center text-sm font-semibold text-amber-200 transition hover:border-amber-300 hover:bg-amber-500/20 ${
+                      className={`rounded-2xl border border-warning/40 bg-warning/10 px-4 py-3 text-center text-sm font-semibold text-warning transition hover:border-warning hover:bg-warning/20 ${
                         shouldBlur || !artist.tip_jar_url ? 'pointer-events-none opacity-60 blur-[1px]' : ''
                       }`}
                     >
@@ -976,14 +976,14 @@ const ArtistProfilePage = ({ artist }: Props) => {
                   </div>
 
                   {inquiryOpen && !shouldBlur && (
-                    <form onSubmit={handleInquirySubmit} className="space-y-3 rounded-2xl border border-slate-800 bg-black/30 p-4">
+                    <form onSubmit={handleInquirySubmit} className="space-y-3 rounded-2xl border border-line bg-surface p-4">
                       <div className="grid gap-3 sm:grid-cols-2">
                         <input
                           value={inquiryForm.name}
                           onChange={(event) => setInquiryForm((prev) => ({ ...prev, name: event.target.value }))}
                           required
                           placeholder="Your name"
-                          className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500"
+                          className="rounded-xl border border-line bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted"
                         />
                         <input
                           value={inquiryForm.email}
@@ -991,40 +991,40 @@ const ArtistProfilePage = ({ artist }: Props) => {
                           required
                           type="email"
                           placeholder="Your email"
-                          className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500"
+                          className="rounded-xl border border-line bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted"
                         />
                         <input
                           value={inquiryForm.date}
                           onChange={(event) => setInquiryForm((prev) => ({ ...prev, date: event.target.value }))}
                           type="date"
-                          className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500"
+                          className="rounded-xl border border-line bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted"
                         />
                         <input
                           value={inquiryForm.budget}
                           onChange={(event) => setInquiryForm((prev) => ({ ...prev, budget: event.target.value }))}
                           placeholder="Budget range"
-                          className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500"
+                          className="rounded-xl border border-line bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted"
                         />
                       </div>
                       <input
                         value={inquiryForm.eventName}
                         onChange={(event) => setInquiryForm((prev) => ({ ...prev, eventName: event.target.value }))}
                         placeholder="Venue / event"
-                        className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500"
+                        className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted"
                       />
                       <textarea
                         value={inquiryForm.notes}
                         onChange={(event) => setInquiryForm((prev) => ({ ...prev, notes: event.target.value }))}
                         placeholder="Notes, set length, backline needs, expected audience, or anything helpful"
                         rows={4}
-                        className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500"
+                        className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted"
                       />
-                      {inquiryError && <p className="text-xs text-red-300">{inquiryError}</p>}
-                      {inquiryMessage && <p className="text-xs text-emerald-300">{inquiryMessage}</p>}
+                      {inquiryError && <p className="text-xs text-danger">{inquiryError}</p>}
+                      {inquiryMessage && <p className="text-xs text-link">{inquiryMessage}</p>}
                       <button
                         type="submit"
                         disabled={inquirySubmitting}
-                        className="w-full rounded-xl bg-emerald-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="w-full rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-accent-contrast transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {inquirySubmitting ? 'Sending inquiry...' : 'Send inquiry'}
                       </button>
@@ -1041,7 +1041,7 @@ const ArtistProfilePage = ({ artist }: Props) => {
                           });
                         }
                       }}
-                      className="flex flex-1 min-w-[120px] items-center justify-center gap-1 rounded-full border border-yellow-400/40 px-3 py-1 text-xs font-semibold text-yellow-200 transition hover:border-yellow-300 hover:text-white"
+                      className="flex flex-1 min-w-[120px] items-center justify-center gap-1 rounded-full border border-warning/50 px-3 py-1 text-xs font-semibold text-warning transition hover:border-warning/50 hover:text-foreground"
                     >
                       <FaShareAlt /> Share
                     </button>
@@ -1049,7 +1049,7 @@ const ArtistProfilePage = ({ artist }: Props) => {
                       href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex flex-1 min-w-[120px] items-center justify-center gap-1 rounded-full border border-blue-500/40 px-3 py-1 text-xs font-semibold text-blue-200 transition hover:border-blue-400 hover:text-white"
+                      className="flex flex-1 min-w-[120px] items-center justify-center gap-1 rounded-full border border-accent/40 px-3 py-1 text-xs font-semibold text-link transition hover:border-accent hover:text-foreground"
                     >
                       <FaFacebookF /> Facebook
                     </a>
@@ -1057,7 +1057,7 @@ const ArtistProfilePage = ({ artist }: Props) => {
                       href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(artist.display_name)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex flex-1 min-w-[120px] items-center justify-center gap-1 rounded-full border border-sky-500/40 px-3 py-1 text-xs font-semibold text-sky-200 transition hover:border-sky-400 hover:text-white"
+                      className="flex flex-1 min-w-[120px] items-center justify-center gap-1 rounded-full border border-accent/40 px-3 py-1 text-xs font-semibold text-link transition hover:border-accent hover:text-foreground"
                     >
                       <FaTwitter /> X
                     </a>
@@ -1066,7 +1066,7 @@ const ArtistProfilePage = ({ artist }: Props) => {
                         navigator.clipboard.writeText(shareUrl);
                         alert('Link copied to clipboard!');
                       }}
-                      className="flex flex-1 min-w-[120px] items-center justify-center gap-1 rounded-full border border-slate-600 px-3 py-1 text-xs font-semibold text-slate-200 transition hover:border-white hover:text-white"
+                      className="flex flex-1 min-w-[120px] items-center justify-center gap-1 rounded-full border border-line px-3 py-1 text-xs font-semibold text-foreground transition hover:border-white hover:text-foreground"
                     >
                       <FaLink /> Copy
                     </button>
@@ -1076,12 +1076,12 @@ const ArtistProfilePage = ({ artist }: Props) => {
               </div>
             </section>
 
-          <section id="booking-snapshot" className="agg-corner-frame border border-gold/30 bg-gradient-to-br from-[#11170f] via-black to-[#0b0f13] p-6 shadow-2xl shadow-black/40">
+          <section id="booking-snapshot" className="agg-corner-frame border border-accent/40 bg-surface p-6 shadow-2xl shadow-black/5">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.28em] text-alpine">Smart EPK</p>
-                <h2 className="agg-display mt-2 text-3xl font-semibold text-sun-gold">Booking Snapshot</h2>
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-ivory/65">
+                <p className="text-xs font-black uppercase tracking-[0.28em] text-link">Smart EPK</p>
+                <h2 className="agg-display mt-2 text-3xl font-semibold text-accent">Booking Snapshot</h2>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-foreground">
                   A clean, booker-friendly snapshot with the details venues, presenters, and media usually need first.
                 </p>
               </div>
@@ -1095,7 +1095,7 @@ const ArtistProfilePage = ({ artist }: Props) => {
                     window.setTimeout(() => setBookingLinkCopied(false), 2200);
                   }}
                   disabled={shouldBlur}
-                  className="rounded-xl border border-alpine/50 px-4 py-2.5 text-sm font-semibold text-mist transition hover:border-alpine hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl border border-accent/40 px-4 py-2.5 text-sm font-semibold text-foreground transition hover:border-accent hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {bookingLinkCopied ? 'Booking link copied' : 'Copy booking link'}
                 </button>
@@ -1106,7 +1106,7 @@ const ArtistProfilePage = ({ artist }: Props) => {
                     downloadEpk(`${artist.slug}-booking-snapshot.txt`, epkText);
                   }}
                   disabled={shouldBlur}
-                  className="rounded-xl bg-sun-gold px-4 py-2.5 text-sm font-black text-night transition hover:bg-mist disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl bg-accent px-4 py-2.5 text-sm font-black text-accent-contrast transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Download EPK
                 </button>
@@ -1114,91 +1114,91 @@ const ArtistProfilePage = ({ artist }: Props) => {
             </div>
 
             {shouldBlur ? (
-              <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-950/70 p-5 text-sm text-slate-300">
+              <div className="mt-6 rounded-2xl border border-line bg-surface p-5 text-sm text-foreground">
                 Booking snapshot details unlock when this profile has active Alpine Pro access.
               </div>
             ) : (
               <>
             <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              <div className="rounded-2xl border border-gold/25 bg-black/45 p-4 shadow-lg shadow-black/20">
-                <p className="text-xs uppercase tracking-[0.2em] text-ivory/45">Genre / style</p>
-                <p className="mt-2 font-semibold text-ivory">{artist.genres?.length ? artist.genres.join(', ') : 'Not listed'}</p>
+              <div className="rounded-2xl border border-accent/40 bg-surface p-4 shadow-lg shadow-black/5">
+                <p className="text-xs uppercase tracking-[0.2em] text-foreground">Genre / style</p>
+                <p className="mt-2 font-semibold text-foreground">{artist.genres?.length ? artist.genres.join(', ') : 'Not listed'}</p>
               </div>
-              <div className="rounded-2xl border border-gold/25 bg-black/45 p-4 shadow-lg shadow-black/20">
-                <p className="text-xs uppercase tracking-[0.2em] text-ivory/45">Hometown / region</p>
-                <p className="mt-2 font-semibold text-ivory">
+              <div className="rounded-2xl border border-accent/40 bg-surface p-4 shadow-lg shadow-black/5">
+                <p className="text-xs uppercase tracking-[0.2em] text-foreground">Hometown / region</p>
+                <p className="mt-2 font-semibold text-foreground">
                   {[artist.venue_city, artist.venue_state].filter(Boolean).join(', ') || (artist.home_region ? getRegionLabel(artist.home_region) : 'Not set')}
                 </p>
               </div>
-              <div className="rounded-2xl border border-gold/25 bg-black/45 p-4 shadow-lg shadow-black/20">
-                <p className="text-xs uppercase tracking-[0.2em] text-ivory/45">Booking email</p>
-                <p className="mt-2 break-words font-semibold text-ivory">{bookingEmail || 'Not provided'}</p>
+              <div className="rounded-2xl border border-accent/40 bg-surface p-4 shadow-lg shadow-black/5">
+                <p className="text-xs uppercase tracking-[0.2em] text-foreground">Booking email</p>
+                <p className="mt-2 break-words font-semibold text-foreground">{bookingEmail || 'Not provided'}</p>
               </div>
-              <div className="rounded-2xl border border-gold/25 bg-black/45 p-4 shadow-lg shadow-black/20">
-                <p className="text-xs uppercase tracking-[0.2em] text-ivory/45">Website</p>
+              <div className="rounded-2xl border border-accent/40 bg-surface p-4 shadow-lg shadow-black/5">
+                <p className="text-xs uppercase tracking-[0.2em] text-foreground">Website</p>
                 {artist.website ? (
                   <a
                     href={normalizeExternalUrl(artist.website)}
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => trackArtistEvent('website_click', { source: 'epk' })}
-                    className="mt-2 block break-words font-semibold text-alpine underline"
+                    className="mt-2 block break-words font-semibold text-link underline"
                   >
                     {artist.website}
                   </a>
                 ) : (
-                  <p className="mt-2 font-semibold text-ivory">Not provided</p>
+                  <p className="mt-2 font-semibold text-foreground">Not provided</p>
                 )}
               </div>
-              <div className="rounded-2xl border border-gold/25 bg-black/45 p-4 shadow-lg shadow-black/20">
-                <p className="text-xs uppercase tracking-[0.2em] text-ivory/45">Tip jar</p>
+              <div className="rounded-2xl border border-accent/40 bg-surface p-4 shadow-lg shadow-black/5">
+                <p className="text-xs uppercase tracking-[0.2em] text-foreground">Tip jar</p>
                 {artist.tip_jar_url ? (
                   <a
                     href={normalizeExternalUrl(artist.tip_jar_url)}
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => trackArtistEvent('tip_click', { source: 'epk' })}
-                    className="mt-2 block break-words font-semibold text-alpine underline"
+                    className="mt-2 block break-words font-semibold text-link underline"
                   >
                     {artist.tip_jar_url}
                   </a>
                 ) : (
-                  <p className="mt-2 font-semibold text-ivory">Not provided</p>
+                  <p className="mt-2 font-semibold text-foreground">Not provided</p>
                 )}
               </div>
-              <div className="rounded-2xl border border-gold/25 bg-black/45 p-4 shadow-lg shadow-black/20">
-                <p className="text-xs uppercase tracking-[0.2em] text-ivory/45">Latest video</p>
-                <p className="mt-2 font-semibold text-ivory">{latestVideoLabel}</p>
+              <div className="rounded-2xl border border-accent/40 bg-surface p-4 shadow-lg shadow-black/5">
+                <p className="text-xs uppercase tracking-[0.2em] text-foreground">Latest video</p>
+                <p className="mt-2 font-semibold text-foreground">{latestVideoLabel}</p>
               </div>
             </div>
 
             <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {artist.promo_photo && (
-                <a href={artist.promo_photo} target="_blank" rel="noreferrer" className="rounded-xl border border-slate-700 px-4 py-3 text-sm font-semibold text-emerald-200 hover:border-emerald-300">
+                <a href={artist.promo_photo} target="_blank" rel="noreferrer" className="rounded-xl border border-line px-4 py-3 text-sm font-semibold text-link hover:border-accent">
                   Promo photo
                 </a>
               )}
               {artist.stage_plot && (
-                <a href={artist.stage_plot} target="_blank" rel="noreferrer" className="rounded-xl border border-slate-700 px-4 py-3 text-sm font-semibold text-emerald-200 hover:border-emerald-300">
+                <a href={artist.stage_plot} target="_blank" rel="noreferrer" className="rounded-xl border border-line px-4 py-3 text-sm font-semibold text-link hover:border-accent">
                   Stage plot / tech specs
                 </a>
               )}
               {artist.press_kit && (
-                <a href={artist.press_kit} target="_blank" rel="noreferrer" className="rounded-xl border border-slate-700 px-4 py-3 text-sm font-semibold text-emerald-200 hover:border-emerald-300">
+                <a href={artist.press_kit} target="_blank" rel="noreferrer" className="rounded-xl border border-line px-4 py-3 text-sm font-semibold text-link hover:border-accent">
                   Press kit
                 </a>
               )}
-              <a href="#upcoming-dates" className="rounded-xl border border-slate-700 px-4 py-3 text-sm font-semibold text-emerald-200 hover:border-emerald-300">
+              <a href="#upcoming-dates" className="rounded-xl border border-line px-4 py-3 text-sm font-semibold text-link hover:border-accent">
                 Upcoming dates
               </a>
             </div>
 
-            <div className="mt-6 rounded-2xl border border-gold/30 bg-black/35 p-5">
+            <div className="mt-6 rounded-2xl border border-accent/40 bg-surface p-5">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.24em] text-alpine">Booking packet</p>
-                  <h3 className="mt-2 text-xl font-semibold text-sun-gold">Agreement and planning templates</h3>
-                  <p className="mt-2 max-w-2xl text-sm leading-6 text-ivory/65">
+                  <p className="text-xs font-black uppercase tracking-[0.24em] text-link">Booking packet</p>
+                  <h3 className="mt-2 text-xl font-semibold text-accent">Agreement and planning templates</h3>
+                  <p className="mt-2 max-w-2xl text-sm leading-6 text-foreground">
                     Download a polished booking packet template with a performance agreement, wedding questionnaire,
                     song request guide, sample set lists, FAQ, and final checklist. Use the outline download as the
                     future form-builder map for this profile.
@@ -1207,20 +1207,20 @@ const ArtistProfilePage = ({ artist }: Props) => {
                 <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
                   <a
                     href="/templates/reid-poole-music-booking-packet-template.pdf"
-                    className="rounded-xl border border-sun-gold/60 px-4 py-2.5 text-center text-sm font-semibold text-sun-gold transition hover:bg-sun-gold hover:text-night"
+                    className="rounded-xl border border-accent/40 px-4 py-2.5 text-center text-sm font-semibold text-accent transition hover:bg-accent hover:text-accent-contrast"
                   >
                     Download PDF
                   </a>
                   <a
                     href="/templates/reid-poole-music-booking-packet-template.docx"
-                    className="rounded-xl border border-alpine/60 px-4 py-2.5 text-center text-sm font-semibold text-mist transition hover:border-alpine hover:text-white"
+                    className="rounded-xl border border-accent/40 px-4 py-2.5 text-center text-sm font-semibold text-foreground transition hover:border-accent hover:text-foreground"
                   >
                     Download DOCX
                   </a>
                   <button
                     type="button"
                     onClick={() => downloadEpk(`${artist.slug}-booking-packet-outline.txt`, bookingPacketOutlineText)}
-                    className="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-semibold text-emerald-200 transition hover:border-emerald-300"
+                    className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-link transition hover:border-accent"
                   >
                     Download outline
                   </button>
@@ -1234,80 +1234,80 @@ const ArtistProfilePage = ({ artist }: Props) => {
           {isVenue && (
             <section className="space-y-4">
               <div className="grid gap-4 md:grid-cols-2">
-                <div className="agg-panel agg-corner-frame p-6">
-                  <p className="text-xs font-black uppercase tracking-[0.28em] text-alpine">Plan your visit</p>
-                  <h2 className="agg-display mt-2 text-2xl font-semibold text-sun-gold">Fan Details</h2>
-                  <div className="mt-5 space-y-4 text-sm text-ivory/75">
+                <div className="agg-surface-panel agg-corner-frame p-6">
+                  <p className="text-xs font-black uppercase tracking-[0.28em] text-link">Plan your visit</p>
+                  <h2 className="agg-display mt-2 text-2xl font-semibold text-accent">Fan Details</h2>
+                  <div className="mt-5 space-y-4 text-sm text-foreground">
                     {venueFullAddress && (
                       <a
                         href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venueFullAddress)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-start gap-3 transition hover:text-sun-gold"
+                        className="flex items-start gap-3 transition hover:text-accent"
                       >
                         <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-copper" />
                         <span>
-                          <strong className="block text-ivory">Address</strong>
+                          <strong className="block text-foreground">Address</strong>
                           {venueFullAddress}
                         </span>
                       </a>
                     )}
                     {artist.venue_phone && (
-                      <a href={`tel:${artist.venue_phone}`} className="flex items-start gap-3 transition hover:text-sun-gold">
-                        <Phone className="mt-0.5 h-5 w-5 shrink-0 text-alpine" />
+                      <a href={`tel:${artist.venue_phone}`} className="flex items-start gap-3 transition hover:text-accent">
+                        <Phone className="mt-0.5 h-5 w-5 shrink-0 text-link" />
                         <span>
-                          <strong className="block text-ivory">Phone</strong>
+                          <strong className="block text-foreground">Phone</strong>
                           {artist.venue_phone}
                         </span>
                       </a>
                     )}
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <div className="border border-gold/25 bg-black/40 p-4">
-                        <Users className="h-5 w-5 text-alpine" />
-                        <p className="mt-2 text-xs uppercase tracking-wider text-ivory/45">Capacity</p>
-                        <p className="mt-1 font-bold text-ivory">
+                      <div className="border border-accent/40 bg-surface p-4">
+                        <Users className="h-5 w-5 text-link" />
+                        <p className="mt-2 text-xs uppercase tracking-wider text-foreground">Capacity</p>
+                        <p className="mt-1 font-bold text-foreground">
                           {artist.venue_capacity ? artist.venue_capacity.toLocaleString() : 'Ask venue'}
                         </p>
                       </div>
-                      <div className="border border-gold/25 bg-black/40 p-4">
+                      <div className="border border-accent/40 bg-surface p-4">
                         <Ticket className="h-5 w-5 text-copper" />
-                        <p className="mt-2 text-xs uppercase tracking-wider text-ivory/45">Age policy</p>
-                        <p className="mt-1 font-bold text-ivory">{artist.age_policy || 'Varies by show'}</p>
+                        <p className="mt-2 text-xs uppercase tracking-wider text-foreground">Age policy</p>
+                        <p className="mt-1 font-bold text-foreground">{artist.age_policy || 'Varies by show'}</p>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="agg-panel agg-corner-frame p-6">
-                  <p className="text-xs font-black uppercase tracking-[0.28em] text-alpine">Room / stage details</p>
-                  <h2 className="agg-display mt-2 text-2xl font-semibold text-sun-gold">At a Glance</h2>
+                <div className="agg-surface-panel agg-corner-frame p-6">
+                  <p className="text-xs font-black uppercase tracking-[0.28em] text-link">Room / stage details</p>
+                  <h2 className="agg-display mt-2 text-2xl font-semibold text-accent">At a Glance</h2>
                   {hasVenuePublicRoomDetails ? (
-                    <div className="mt-5 space-y-4 text-sm text-ivory/75">
+                    <div className="mt-5 space-y-4 text-sm text-foreground">
                       {artist.venue_stage_size && (
-                        <p><strong className="block text-ivory">Stage size</strong>{artist.venue_stage_size}</p>
+                        <p><strong className="block text-foreground">Stage size</strong>{artist.venue_stage_size}</p>
                       )}
                       {artist.venue_pa_details && (
-                        <p><strong className="block text-ivory">PA / sound</strong>{artist.venue_pa_details}</p>
+                        <p><strong className="block text-foreground">PA / sound</strong>{artist.venue_pa_details}</p>
                       )}
                       {artist.venue_backline && (
-                        <p><strong className="block text-ivory">Backline</strong>{artist.venue_backline}</p>
+                        <p><strong className="block text-foreground">Backline</strong>{artist.venue_backline}</p>
                       )}
                       {artist.venue_sound_contact && (
-                        <p><strong className="block text-ivory">Sound contact</strong>{artist.venue_sound_contact}</p>
+                        <p><strong className="block text-foreground">Sound contact</strong>{artist.venue_sound_contact}</p>
                       )}
                     </div>
                   ) : (
-                    <p className="mt-5 text-sm text-ivory/55">This venue has not added stage or sound details yet.</p>
+                    <p className="mt-5 text-sm text-foreground">This venue has not added stage or sound details yet.</p>
                   )}
                 </div>
               </div>
 
-              <div className="agg-panel agg-corner-frame p-6">
+              <div className="agg-surface-panel agg-corner-frame p-6">
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                   <div>
-                    <p className="text-xs font-black uppercase tracking-[0.28em] text-alpine">Play this room</p>
-                    <h2 className="agg-display mt-2 text-2xl font-semibold text-sun-gold">Request to Play This Venue</h2>
-                    <p className="mt-2 max-w-2xl text-sm text-ivory/60">
+                    <p className="text-xs font-black uppercase tracking-[0.28em] text-link">Play this room</p>
+                    <h2 className="agg-display mt-2 text-2xl font-semibold text-accent">Request to Play This Venue</h2>
+                    <p className="mt-2 max-w-2xl text-sm text-foreground">
                       Artists can send a clean booking request with genre, draw, links, preferred dates, and support needs.
                       This is a premium-value venue workflow that is open during community access.
                     </p>
@@ -1315,7 +1315,7 @@ const ArtistProfilePage = ({ artist }: Props) => {
                   <button
                     type="button"
                     onClick={() => setVenueRequestOpen((open) => !open)}
-                    className="rounded-xl bg-sun-gold px-5 py-3 text-sm font-black text-night shadow-lg shadow-gold/20 transition hover:bg-mist"
+                    className="rounded-xl bg-accent px-5 py-3 text-sm font-black text-accent-contrast shadow-lg shadow-gold/20 transition hover:bg-accent"
                   >
                     {venueRequestOpen ? 'Close request form' : 'Request a date'}
                   </button>
@@ -1325,54 +1325,54 @@ const ArtistProfilePage = ({ artist }: Props) => {
                   hasVenuePlayDetails ? (
                     <div className="mt-5 grid gap-4 md:grid-cols-2">
                       {artist.venue_load_in && (
-                        <div className="border border-gold/25 bg-black/35 p-4 text-sm text-ivory/75">
-                          <strong className="block text-ivory">Load-in</strong>{artist.venue_load_in}
+                        <div className="border border-accent/40 bg-surface p-4 text-sm text-foreground">
+                          <strong className="block text-foreground">Load-in</strong>{artist.venue_load_in}
                         </div>
                       )}
                       {artist.venue_parking && (
-                        <div className="border border-gold/25 bg-black/35 p-4 text-sm text-ivory/75">
-                          <strong className="block text-ivory">Artist parking</strong>{artist.venue_parking}
+                        <div className="border border-accent/40 bg-surface p-4 text-sm text-foreground">
+                          <strong className="block text-foreground">Artist parking</strong>{artist.venue_parking}
                         </div>
                       )}
                       {artist.venue_green_room && (
-                        <div className="border border-gold/25 bg-black/35 p-4 text-sm text-ivory/75">
-                          <strong className="block text-ivory">Green room / hospitality</strong>{artist.venue_green_room}
+                        <div className="border border-accent/40 bg-surface p-4 text-sm text-foreground">
+                          <strong className="block text-foreground">Green room / hospitality</strong>{artist.venue_green_room}
                         </div>
                       )}
                       {artist.venue_booking_policy && (
-                        <div className="border border-gold/25 bg-black/35 p-4 text-sm text-ivory/75 md:col-span-2">
-                          <strong className="block text-ivory">Booking policy</strong>{artist.venue_booking_policy}
+                        <div className="border border-accent/40 bg-surface p-4 text-sm text-foreground md:col-span-2">
+                          <strong className="block text-foreground">Booking policy</strong>{artist.venue_booking_policy}
                         </div>
                       )}
                     </div>
                   ) : (
-                    <p className="mt-5 text-sm text-ivory/55">This venue has not added artist-facing room details yet.</p>
+                    <p className="mt-5 text-sm text-foreground">This venue has not added artist-facing room details yet.</p>
                   )
                 ) : (
-                  <div className="mt-5 rounded-2xl border border-slate-800 bg-slate-950/60 p-4 text-sm text-slate-300">
+                  <div className="mt-5 rounded-2xl border border-line bg-surface p-4 text-sm text-foreground">
                     Log in or create an artist profile to view performer-facing load-in, backline, and booking details.
                   </div>
                 )}
 
                 {venueRequestOpen && (
-                  <form onSubmit={handleVenueRequestSubmit} className="mt-5 space-y-3 rounded-2xl border border-slate-800 bg-black/30 p-4">
-                    <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-4 text-sm text-emerald-50">
+                  <form onSubmit={handleVenueRequestSubmit} className="mt-5 space-y-3 rounded-2xl border border-line bg-surface p-4">
+                    <div className="rounded-xl border border-accent/40 bg-accent/10 p-4 text-sm text-link">
                       <strong className="block">Send one useful booking email.</strong>
                       Include your best links, realistic draw, preferred dates, and any support needs so the venue can answer quickly.
                     </div>
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <input value={venueRequestForm.artistName} onChange={(event) => setVenueRequestForm((prev) => ({ ...prev, artistName: event.target.value }))} required placeholder="Artist / band name" className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500" />
-                      <input value={venueRequestForm.email} onChange={(event) => setVenueRequestForm((prev) => ({ ...prev, email: event.target.value }))} required type="email" placeholder="Contact email" className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500" />
-                      <input value={venueRequestForm.genre} onChange={(event) => setVenueRequestForm((prev) => ({ ...prev, genre: event.target.value }))} placeholder="Genre / style" className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500" />
-                      <input value={venueRequestForm.drawEstimate} onChange={(event) => setVenueRequestForm((prev) => ({ ...prev, drawEstimate: event.target.value }))} placeholder="Draw estimate" className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500" />
+                      <input value={venueRequestForm.artistName} onChange={(event) => setVenueRequestForm((prev) => ({ ...prev, artistName: event.target.value }))} required placeholder="Artist / band name" className="rounded-xl border border-line bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted" />
+                      <input value={venueRequestForm.email} onChange={(event) => setVenueRequestForm((prev) => ({ ...prev, email: event.target.value }))} required type="email" placeholder="Contact email" className="rounded-xl border border-line bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted" />
+                      <input value={venueRequestForm.genre} onChange={(event) => setVenueRequestForm((prev) => ({ ...prev, genre: event.target.value }))} placeholder="Genre / style" className="rounded-xl border border-line bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted" />
+                      <input value={venueRequestForm.drawEstimate} onChange={(event) => setVenueRequestForm((prev) => ({ ...prev, drawEstimate: event.target.value }))} placeholder="Draw estimate" className="rounded-xl border border-line bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted" />
                     </div>
-                    <textarea value={venueRequestForm.links} onChange={(event) => setVenueRequestForm((prev) => ({ ...prev, links: event.target.value }))} placeholder="Music, website, EPK, or social links" rows={3} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500" />
-                    <textarea value={venueRequestForm.preferredDates} onChange={(event) => setVenueRequestForm((prev) => ({ ...prev, preferredDates: event.target.value }))} placeholder="Preferred dates or date range" rows={3} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500" />
-                    <textarea value={venueRequestForm.supportNeeds} onChange={(event) => setVenueRequestForm((prev) => ({ ...prev, supportNeeds: event.target.value }))} placeholder="Support needs, bill ideas, backline needs" rows={3} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500" />
-                    <textarea value={venueRequestForm.notes} onChange={(event) => setVenueRequestForm((prev) => ({ ...prev, notes: event.target.value }))} placeholder="Additional notes" rows={3} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500" />
-                    {venueRequestError && <p className="text-xs text-red-300">{venueRequestError}</p>}
-                    {venueRequestMessage && <p className="text-xs text-emerald-300">{venueRequestMessage}</p>}
-                    <button type="submit" disabled={venueRequestSubmitting} className="w-full rounded-xl bg-emerald-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-60">
+                    <textarea value={venueRequestForm.links} onChange={(event) => setVenueRequestForm((prev) => ({ ...prev, links: event.target.value }))} placeholder="Music, website, EPK, or social links" rows={3} className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted" />
+                    <textarea value={venueRequestForm.preferredDates} onChange={(event) => setVenueRequestForm((prev) => ({ ...prev, preferredDates: event.target.value }))} placeholder="Preferred dates or date range" rows={3} className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted" />
+                    <textarea value={venueRequestForm.supportNeeds} onChange={(event) => setVenueRequestForm((prev) => ({ ...prev, supportNeeds: event.target.value }))} placeholder="Support needs, bill ideas, backline needs" rows={3} className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted" />
+                    <textarea value={venueRequestForm.notes} onChange={(event) => setVenueRequestForm((prev) => ({ ...prev, notes: event.target.value }))} placeholder="Additional notes" rows={3} className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted" />
+                    {venueRequestError && <p className="text-xs text-danger">{venueRequestError}</p>}
+                    {venueRequestMessage && <p className="text-xs text-link">{venueRequestMessage}</p>}
+                    <button type="submit" disabled={venueRequestSubmitting} className="w-full rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-accent-contrast transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60">
                       {venueRequestSubmitting ? 'Sending request...' : 'Send booking request'}
                     </button>
                   </form>
@@ -1380,15 +1380,15 @@ const ArtistProfilePage = ({ artist }: Props) => {
               </div>
 
               {artist.past_events && artist.past_events.length > 0 && (
-                <div className="agg-panel agg-corner-frame p-6">
-                  <p className="text-xs font-black uppercase tracking-[0.28em] text-alpine">Recently hosted</p>
-                  <h2 className="agg-display mt-2 text-2xl font-semibold text-sun-gold">Past Shows</h2>
+                <div className="agg-surface-panel agg-corner-frame p-6">
+                  <p className="text-xs font-black uppercase tracking-[0.28em] text-link">Recently hosted</p>
+                  <h2 className="agg-display mt-2 text-2xl font-semibold text-accent">Past Shows</h2>
                   <div className="mt-5 grid gap-3 md:grid-cols-2">
                     {artist.past_events.slice(0, 8).map((event) => (
-                      <Link key={event.id} href={`/eventRouter/${event.slug}`} className="rounded-xl border border-slate-800 bg-black/35 p-4 transition hover:border-emerald-400/60">
-                        <p className="text-xs uppercase tracking-[0.24em] text-emerald-300">{formatEventDateLine(event)}</p>
-                        <h3 className="mt-1 font-semibold text-white">{event.title}</h3>
-                        <p className="mt-1 text-xs text-slate-400">{event.genre || 'Live music'}</p>
+                      <Link key={event.id} href={`/eventRouter/${event.slug}`} className="rounded-xl border border-line bg-surface p-4 transition hover:border-accent/40">
+                        <p className="text-xs uppercase tracking-[0.24em] text-link">{formatEventDateLine(event)}</p>
+                        <h3 className="mt-1 font-semibold text-foreground">{event.title}</h3>
+                        <p className="mt-1 text-xs text-muted">{event.genre || 'Live music'}</p>
                       </Link>
                     ))}
                   </div>
@@ -1398,14 +1398,14 @@ const ArtistProfilePage = ({ artist }: Props) => {
           )}
 
           {shouldBlur && (
-            <div className="rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-5 text-center text-sm text-emerald-100">
-              <p className="text-base font-semibold text-slate-50">{limitedHeadline}</p>
-              <p className="mt-2 text-sm text-slate-100">{limitedBody}</p>
+            <div className="rounded-2xl border border-accent/40 bg-accent/10 p-5 text-center text-sm text-link">
+              <p className="text-base font-semibold text-foreground">{limitedHeadline}</p>
+              <p className="mt-2 text-sm text-foreground">{limitedBody}</p>
               {isOwner && (
                 <div className="mt-3 flex flex-wrap justify-center gap-3">
                   <Link
                     href="/upgrade"
-                    className="inline-flex items-center justify-center rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-500/40 transition hover:-translate-y-[1px] hover:bg-emerald-400 active:translate-y-0"
+                    className="inline-flex items-center justify-center rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-accent-contrast shadow-lg shadow-emerald-500/40 transition hover:-translate-y-[1px] hover:bg-accent active:translate-y-0"
                   >
                     Upgrade to Alpine Pro
                   </Link>
@@ -1416,18 +1416,18 @@ const ArtistProfilePage = ({ artist }: Props) => {
 
           {canManagePrivateTools && (
             <section className="space-y-4">
-              <div className="rounded-2xl border border-gold/30 bg-gradient-to-br from-gold/10 via-slate-950/80 to-black p-6">
+              <div className="rounded-2xl border border-accent/40 bg-gradient-to-br from-accent/10 via-surface to-surface p-6">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.28em] text-sun-gold">Owner dashboard</p>
-                    <h2 className="mt-2 text-2xl font-semibold text-white">Profile Action Plan</h2>
-                    <p className="mt-2 max-w-2xl text-sm text-slate-300">
+                    <p className="text-xs font-semibold uppercase tracking-[0.28em] text-accent">Owner dashboard</p>
+                    <h2 className="mt-2 text-2xl font-semibold text-foreground">Profile Action Plan</h2>
+                    <p className="mt-2 max-w-2xl text-sm text-foreground">
                       The most useful next steps for turning this page into a stronger booking, discovery, and promotion asset.
                     </p>
                   </div>
                   <Link
                     href={`/artists/edit/${artist.slug}`}
-                    className="inline-flex items-center justify-center rounded-xl border border-gold/50 px-4 py-2.5 text-sm font-semibold text-sun-gold transition hover:border-sun-gold hover:text-ivory"
+                    className="inline-flex items-center justify-center rounded-xl border border-accent/40 px-4 py-2.5 text-sm font-semibold text-accent transition hover:border-accent hover:text-foreground"
                   >
                     Manage page
                   </Link>
@@ -1439,17 +1439,17 @@ const ArtistProfilePage = ({ artist }: Props) => {
                       href={item.href}
                       className={`rounded-2xl border p-4 transition hover:-translate-y-0.5 ${
                         item.tone === 'emerald'
-                          ? 'border-emerald-400/30 bg-emerald-500/10 hover:border-emerald-300'
+                          ? 'border-accent/40 bg-subtle hover:border-accent'
                           : item.tone === 'amber'
                           ? 'border-amber-400/30 bg-amber-500/10 hover:border-amber-300'
                           : item.tone === 'cyan'
                           ? 'border-cyan-400/30 bg-cyan-500/10 hover:border-cyan-300'
-                          : 'border-slate-700 bg-slate-900/60 hover:border-slate-500'
+                          : 'border-line bg-surface hover:border-accent'
                       }`}
                     >
-                      <h3 className="text-sm font-semibold text-white">{item.title}</h3>
-                      <p className="mt-2 min-h-[3.75rem] text-xs leading-5 text-slate-300">{item.body}</p>
-                      <span className="mt-3 inline-flex text-xs font-semibold text-sun-gold">
+                      <h3 className="text-sm font-semibold text-foreground">{item.title}</h3>
+                      <p className="mt-2 min-h-[3.75rem] text-xs leading-5 text-foreground">{item.body}</p>
+                      <span className="mt-3 inline-flex text-xs font-semibold text-accent">
                         {item.action} →
                       </span>
                     </Link>
@@ -1458,29 +1458,29 @@ const ArtistProfilePage = ({ artist }: Props) => {
               </div>
 
               <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
-                <div className="rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-6">
-                <p className="text-xs font-semibold uppercase tracking-[0.28em] text-emerald-300">Profile completeness</p>
+                <div className="rounded-2xl border border-accent/40 bg-accent/10 p-6">
+                <p className="text-xs font-semibold uppercase tracking-[0.28em] text-link">Profile completeness</p>
                 <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-center">
-                  <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-4 border-emerald-300/70 bg-slate-950 text-2xl font-black text-white">
+                  <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-4 border-accent/40 bg-surface text-2xl font-black text-foreground">
                     {completeness.percent}%
                   </div>
                   <div>
-                    <h2 className="text-xl font-semibold text-white">Make this page easier to book.</h2>
-                    <p className="mt-1 text-sm text-slate-300">
+                    <h2 className="text-xl font-semibold text-foreground">Make this page easier to book.</h2>
+                    <p className="mt-1 text-sm text-foreground">
                       {completeness.missing.length
                         ? `Next best improvements: ${completeness.missing.slice(0, 3).join(' ')}`
                         : 'This profile has the core booking assets in place.'}
                     </p>
-                    <Link href={`/artists/edit/${artist.slug}`} className="mt-3 inline-flex rounded-xl bg-emerald-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-300">
+                    <Link href={`/artists/edit/${artist.slug}`} className="mt-3 inline-flex rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-accent-contrast hover:bg-accent">
                       Improve profile
                     </Link>
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
-                <p className="text-xs font-semibold uppercase tracking-[0.28em] text-slate-400">Basic analytics</p>
-                <h2 className="mt-2 text-xl font-semibold text-white">Last 30 days</h2>
+              <div className="rounded-2xl border border-line bg-subtle p-6">
+                <p className="text-xs font-semibold uppercase tracking-[0.28em] text-muted">Basic analytics</p>
+                <h2 className="mt-2 text-xl font-semibold text-foreground">Last 30 days</h2>
                 {analyticsCounts ? (
                   <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
                     {[
@@ -1491,29 +1491,29 @@ const ArtistProfilePage = ({ artist }: Props) => {
                       ['Contact clicks', analyticsCounts.contact_click],
                       ['Tip clicks', analyticsCounts.tip_click],
                     ].map(([label, value]) => (
-                      <div key={String(label)} className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-                        <p className="text-xs text-slate-500">{label}</p>
-                        <p className="mt-1 text-2xl font-semibold text-white">{Number(value || 0)}</p>
+                      <div key={String(label)} className="rounded-xl border border-line bg-surface p-3">
+                        <p className="text-xs text-muted">{label}</p>
+                        <p className="mt-1 text-2xl font-semibold text-foreground">{Number(value || 0)}</p>
                       </div>
                     ))}
-                    <p className="col-span-2 text-xs text-slate-500">
+                    <p className="col-span-2 text-xs text-muted">
                       Total tracked interactions: {analyticsTotal}. Analytics are intentionally simple for now.
                     </p>
                   </div>
                 ) : (
-                  <p className="mt-4 text-sm text-slate-400">Analytics will appear here once the profile starts receiving public traffic.</p>
+                  <p className="mt-4 text-sm text-muted">Analytics will appear here once the profile starts receiving public traffic.</p>
                 )}
               </div>
               </div>
             </section>
           )}
 
-          <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
+          <section className="rounded-2xl border border-line bg-subtle p-6">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-semibold text-white">About</h2>
-              {isProAccess && <span className="text-xs uppercase tracking-[0.3em] text-emerald-300">PRO {profileLabel}</span>}
+              <h2 className="text-2xl font-semibold text-foreground">About</h2>
+              {isProAccess && <span className="text-xs uppercase tracking-[0.3em] text-link">PRO {profileLabel}</span>}
             </div>
-            <div className="mt-6 flex flex-wrap gap-3 text-sm text-slate-300">
+            <div className="mt-6 flex flex-wrap gap-3 text-sm text-foreground">
               <span className="flex items-center gap-1">
                 📧
                 <span className={shouldBlur ? 'blur-sm select-none' : ''}>{bookingEmail}</span>
@@ -1535,20 +1535,20 @@ const ArtistProfilePage = ({ artist }: Props) => {
           </section>
 
           {(artist.embed_youtube || artist.embed_soundcloud || artist.embed_bandcamp) && (
-            <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
-              <h2 className="text-2xl font-semibold text-white">{isVenue ? 'Venue Media & Links' : 'Media & Links'}</h2>
+            <section className="rounded-2xl border border-line bg-subtle p-6">
+              <h2 className="text-2xl font-semibold text-foreground">{isVenue ? 'Venue Media & Links' : 'Media & Links'}</h2>
               <div className={`mt-4 space-y-6 ${shouldBlur ? 'blur-sm pointer-events-none select-none' : ''}`}>
                 {artist.embed_youtube && (
                   <div>
-                    <h3 className="text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">Video</h3>
-                    <div className="mt-2 aspect-video overflow-hidden rounded-xl border border-slate-800">
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.3em] text-muted">Video</h3>
+                    <div className="mt-2 aspect-video overflow-hidden rounded-xl border border-line">
                       <iframe src={artist.embed_youtube} className="h-full w-full" allowFullScreen />
                     </div>
                   </div>
                 )}
                 {artist.embed_soundcloud && (
                   <div>
-                    <h3 className="text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">SoundCloud</h3>
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.3em] text-muted">SoundCloud</h3>
                     <ResponsiveMediaEmbed
                       provider="soundcloud"
                       src={artist.embed_soundcloud}
@@ -1558,7 +1558,7 @@ const ArtistProfilePage = ({ artist }: Props) => {
                 )}
                 {artist.embed_bandcamp && (
                   <div>
-                    <h3 className="text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">Bandcamp</h3>
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.3em] text-muted">Bandcamp</h3>
                     <ResponsiveMediaEmbed
                       provider="bandcamp"
                       src={artist.embed_bandcamp}
@@ -1568,14 +1568,14 @@ const ArtistProfilePage = ({ artist }: Props) => {
                 )}
               </div>
               {shouldBlur && (
-                <div className="mt-3 text-center text-xs text-slate-400">
+                <div className="mt-3 text-center text-xs text-muted">
                   {isOwner
                     ? "Media embeds stay hidden from fans until you upgrade to Alpine Pro."
                     : "This page’s media stays hidden until they upgrade to Alpine Pro."}
                   {isOwner && (
                     <>
                       {" "}
-                      <Link href="/upgrade" className="text-emerald-300 underline">
+                      <Link href="/upgrade" className="text-link underline">
                         Upgrade now
                       </Link>
                     </>
@@ -1586,34 +1586,34 @@ const ArtistProfilePage = ({ artist }: Props) => {
           )}
 
           {(artist.promo_photo || artist.stage_plot || artist.press_kit) && (
-            <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
-              <h2 className="text-2xl font-semibold text-white">Downloads</h2>
+            <section className="rounded-2xl border border-line bg-subtle p-6">
+              <h2 className="text-2xl font-semibold text-foreground">Downloads</h2>
               <div className={`mt-4 space-y-2 text-sm ${shouldBlur ? 'blur-sm pointer-events-none select-none' : ''}`}>
                 {artist.promo_photo && (
-                  <a href={artist.promo_photo} target="_blank" rel="noopener noreferrer" className="text-emerald-300 underline">
+                  <a href={artist.promo_photo} target="_blank" rel="noopener noreferrer" className="text-link underline">
                     📸 {isVenue ? 'Room / Stage Photo' : 'Promo Photo'}
                   </a>
                 )}
                 {artist.stage_plot && (
-                  <a href={artist.stage_plot} target="_blank" rel="noopener noreferrer" className="text-emerald-300 underline">
+                  <a href={artist.stage_plot} target="_blank" rel="noopener noreferrer" className="text-link underline">
                     🎚️ {isVenue ? 'House Stage / Tech Specs' : 'Stage Plot'}
                   </a>
                 )}
                 {artist.press_kit && (
-                  <a href={artist.press_kit} target="_blank" rel="noopener noreferrer" className="text-emerald-300 underline">
+                  <a href={artist.press_kit} target="_blank" rel="noopener noreferrer" className="text-link underline">
                     📄 {isVenue ? 'Venue Booking Packet' : 'Press Kit'}
                   </a>
                 )}
               </div>
               {shouldBlur && (
-                <div className="mt-3 text-center text-xs text-slate-400">
+                <div className="mt-3 text-center text-xs text-muted">
                   {isOwner
                     ? "Downloads unlock for everyone once you upgrade to Alpine Pro."
                     : "Downloads are hidden because this page hasn’t upgraded to Alpine Pro yet."}
                   {isOwner && (
                     <>
                       {" "}
-                      <Link href="/upgrade" className="text-emerald-300 underline">
+                      <Link href="/upgrade" className="text-link underline">
                         Manage plan
                       </Link>
                     </>
@@ -1623,8 +1623,8 @@ const ArtistProfilePage = ({ artist }: Props) => {
             </section>
           )}
 
-          <section id="upcoming-dates" className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
-            <h2 className="text-2xl font-semibold text-white">
+          <section id="upcoming-dates" className="rounded-2xl border border-line bg-subtle p-6">
+            <h2 className="text-2xl font-semibold text-foreground">
               {isVenue ? 'Upcoming Shows at This Venue' : 'Upcoming Shows'}
             </h2>
             <div className="mt-4">
@@ -1644,7 +1644,7 @@ const ArtistProfilePage = ({ artist }: Props) => {
                     const ticketUrl = normalizeExternalUrl(event.website_link);
 
                     return (
-                      <div key={event.id} className="mb-3 rounded-xl border border-slate-800 bg-slate-900/60 p-3 transition hover:border-emerald-400/60 hover:bg-slate-900 last:mb-0">
+                      <div key={event.id} className="mb-3 rounded-xl border border-line bg-subtle p-3 transition hover:border-accent/40 hover:bg-subtle last:mb-0">
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
                           <Link href={`/eventRouter/${event.slug}`} className="contents">
                             <EventPoster
@@ -1656,13 +1656,13 @@ const ArtistProfilePage = ({ artist }: Props) => {
                             />
                             <div className="flex flex-1 flex-col justify-center sm:mt-0">
                               {dateLine && (
-                                <p className="text-[11px] uppercase tracking-[0.3em] text-emerald-300">{dateLine}</p>
+                                <p className="text-[11px] uppercase tracking-[0.3em] text-link">{dateLine}</p>
                               )}
-                              <h3 className="mt-1 text-sm font-semibold leading-tight text-white sm:text-base">{event.title}</h3>
-                              <p className="text-xs text-slate-300 sm:text-sm">
+                              <h3 className="mt-1 text-sm font-semibold leading-tight text-foreground sm:text-base">{event.title}</h3>
+                              <p className="text-xs text-foreground sm:text-sm">
                                 📍 {event.venue_name} {event.location ? `• ${event.location}` : ''}
                               </p>
-                              <p className="text-[11px] text-slate-400 sm:text-xs">🎵 {event.genre}</p>
+                              <p className="text-[11px] text-muted sm:text-xs">🎵 {event.genre}</p>
                             </div>
                           </Link>
                           {ticketUrl && (
@@ -1671,7 +1671,7 @@ const ArtistProfilePage = ({ artist }: Props) => {
                               target="_blank"
                               rel="noreferrer"
                               onClick={() => trackArtistEvent('ticket_click', { eventId: event.id })}
-                              className="rounded-xl border border-amber-400/50 bg-amber-500/10 px-4 py-2 text-center text-xs font-semibold text-amber-100 hover:border-amber-300"
+                              className="rounded-xl border border-warning/50 bg-warning/10 px-4 py-2 text-center text-xs font-semibold text-warning hover:border-warning/50"
                             >
                               Tickets / info
                             </a>
@@ -1679,9 +1679,9 @@ const ArtistProfilePage = ({ artist }: Props) => {
                         </div>
 
                         {canEdit && (
-                          <div className="mt-3 rounded-xl border border-slate-800 bg-slate-950/50 p-3">
-                            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Promo copy</p>
-                            <p className="mt-1 text-sm text-slate-300">{promo.sms}</p>
+                          <div className="mt-3 rounded-xl border border-line bg-surface p-3">
+                            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-muted">Promo copy</p>
+                            <p className="mt-1 text-sm text-foreground">{promo.sms}</p>
                             <div className="mt-3 flex flex-wrap gap-2">
                               {[
                                 ['instagram', 'Instagram caption', promo.instagram],
@@ -1692,7 +1692,7 @@ const ArtistProfilePage = ({ artist }: Props) => {
                                   key={key}
                                   type="button"
                                   onClick={() => copyText(String(text), `${event.id}-${key}`)}
-                                  className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-emerald-300 hover:text-white"
+                                  className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-foreground hover:border-accent hover:text-foreground"
                                 >
                                   {copiedPromoKey === `${event.id}-${key}` ? 'Copied' : `Copy ${label}`}
                                 </button>
@@ -1705,19 +1705,19 @@ const ArtistProfilePage = ({ artist }: Props) => {
                   })}
                 </div>
               ) : (
-                <p className="text-sm text-slate-400">
+                <p className="text-sm text-muted">
                   {isVenue ? 'No upcoming shows are listed for this venue yet.' : 'No upcoming events listed.'}
                 </p>
               )}
               {shouldBlur && (
-                <div className="mt-3 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-center text-sm text-slate-300">
+                <div className="mt-3 rounded-2xl border border-line bg-subtle p-4 text-center text-sm text-foreground">
                   {isOwner
                     ? "Your full calendar will appear here once you upgrade to Alpine Pro."
                     : "This page’s full calendar will appear once they upgrade to Alpine Pro."}
                   {isOwner && (
                     <>
                       {" "}
-                      <Link href="/upgrade" className="text-emerald-300 underline">
+                      <Link href="/upgrade" className="text-link underline">
                         Upgrade
                       </Link>
                     </>
@@ -1728,53 +1728,53 @@ const ArtistProfilePage = ({ artist }: Props) => {
           </section>
 
           {canEdit && (
-            <section className="rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.28em] text-emerald-300">
+            <section className="rounded-2xl border border-accent/40 bg-accent/10 p-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.28em] text-link">
                 {isVenue ? 'Venue calendar embed' : 'Website embed'}
               </p>
-              <h2 className="mt-2 text-2xl font-semibold text-white">
+              <h2 className="mt-2 text-2xl font-semibold text-foreground">
                 {isVenue ? 'Put your live music calendar on your venue website' : 'Put this schedule on your website'}
               </h2>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-foreground">
                 {isVenue
                   ? 'Copy this iframe into your venue site so fans always see your approved upcoming shows without double-entry.'
                   : 'Copy this iframe into any page builder or HTML block. Approved upcoming shows update automatically, and these settings let you match the widget to your site.'}
               </p>
               <div className="mt-5 grid gap-3 md:grid-cols-5">
-                <label className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+                <label className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
                   Embed mode
                   <select
                     value={widgetOptions.embedMode}
                     onChange={(event) => setWidgetOptions((prev) => ({ ...prev, embedMode: event.target.value === 'top-picks' ? 'top-picks' : 'upcoming' }))}
-                    className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm normal-case tracking-normal text-white"
+                    className="mt-2 w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm normal-case tracking-normal text-foreground"
                   >
                     <option value="upcoming">Upcoming Events</option>
                     <option value="top-picks">Top Picks</option>
                   </select>
                 </label>
-                <label className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+                <label className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
                   Theme
                   <select
                     value={widgetOptions.theme}
                     onChange={(event) => setWidgetOptions((prev) => ({ ...prev, theme: event.target.value === 'light' ? 'light' : 'dark' }))}
-                    className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm normal-case tracking-normal text-white"
+                    className="mt-2 w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm normal-case tracking-normal text-foreground"
                   >
                     <option value="dark">Dark</option>
                     <option value="light">Light</option>
                   </select>
                 </label>
-                <label className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+                <label className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
                   Layout
                   <select
                     value={widgetOptions.layout}
                     onChange={(event) => setWidgetOptions((prev) => ({ ...prev, layout: event.target.value === 'compact' ? 'compact' : 'full' }))}
-                    className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm normal-case tracking-normal text-white"
+                    className="mt-2 w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm normal-case tracking-normal text-foreground"
                   >
                     <option value="full">Full</option>
                     <option value="compact">Compact</option>
                   </select>
                 </label>
-                <label className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+                <label className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
                   Count
                   <input
                     type="number"
@@ -1785,11 +1785,11 @@ const ArtistProfilePage = ({ artist }: Props) => {
                       const next = Number.parseInt(event.target.value, 10);
                       setWidgetOptions((prev) => ({ ...prev, limit: Number.isFinite(next) ? Math.min(Math.max(next, 1), 12) : prev.limit }));
                     }}
-                    className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm normal-case tracking-normal text-white"
+                    className="mt-2 w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm normal-case tracking-normal text-foreground"
                   />
                 </label>
                 {widgetOptions.embedMode === 'top-picks' && (
-                  <label className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400 md:col-span-2">
+                  <label className="text-xs font-semibold uppercase tracking-[0.18em] text-muted md:col-span-2">
                     Title override
                     <input
                       type="text"
@@ -1797,11 +1797,11 @@ const ArtistProfilePage = ({ artist }: Props) => {
                       value={widgetOptions.titleOverride}
                       onChange={(event) => setWidgetOptions((prev) => ({ ...prev, titleOverride: event.target.value }))}
                       placeholder="Top Picks"
-                      className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm normal-case tracking-normal text-white"
+                      className="mt-2 w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm normal-case tracking-normal text-foreground"
                     />
                   </label>
                 )}
-                <label className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/50 px-3 py-2 text-sm font-semibold text-slate-200">
+                <label className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm font-semibold text-foreground">
                   <input
                     type="checkbox"
                     checked={widgetOptions.showPoster}
@@ -1809,7 +1809,7 @@ const ArtistProfilePage = ({ artist }: Props) => {
                   />
                   Show poster
                 </label>
-                <label className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/50 px-3 py-2 text-sm font-semibold text-slate-200">
+                <label className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm font-semibold text-foreground">
                   <input
                     type="checkbox"
                     checked={widgetOptions.showTicketButton}
@@ -1819,11 +1819,11 @@ const ArtistProfilePage = ({ artist }: Props) => {
                 </label>
               </div>
               {widgetOptions.embedMode === 'top-picks' && (
-                <div className="mt-5 rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
+                <div className="mt-5 rounded-2xl border border-line bg-surface p-4">
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <h3 className="text-sm font-semibold text-white">Choose Top Picks</h3>
-                      <p className="mt-1 text-xs leading-5 text-slate-400">
+                      <h3 className="text-sm font-semibold text-foreground">Choose Top Picks</h3>
+                      <p className="mt-1 text-xs leading-5 text-muted">
                         Select the approved upcoming events that should appear in this curated embed.
                       </p>
                     </div>
@@ -1831,16 +1831,16 @@ const ArtistProfilePage = ({ artist }: Props) => {
                       type="button"
                       onClick={saveTopPicks}
                       disabled={topPicksSaving}
-                      className="rounded-xl border border-emerald-400/60 px-4 py-2 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-500/10 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="rounded-xl border border-accent/40 px-4 py-2 text-sm font-semibold text-link transition hover:bg-accent/10 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {topPicksSaving ? 'Saving...' : 'Save Top Picks'}
                     </button>
                   </div>
                   {topPicksError && (
-                    <p className="mt-3 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-100">{topPicksError}</p>
+                    <p className="mt-3 rounded-xl border border-danger/50 bg-danger/10 px-3 py-2 text-xs text-danger">{topPicksError}</p>
                   )}
                   {topPicksStatus && (
-                    <p className="mt-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-100">{topPicksStatus}</p>
+                    <p className="mt-3 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-xs text-link">{topPicksStatus}</p>
                   )}
                   <div className="mt-4 space-y-2">
                     {topPickEvents.length > 0 ? (
@@ -1852,7 +1852,7 @@ const ArtistProfilePage = ({ artist }: Props) => {
                         return (
                           <label
                             key={event.id}
-                            className="flex items-start gap-3 rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-sm text-slate-200"
+                            className="flex items-start gap-3 rounded-xl border border-line bg-subtle p-3 text-sm text-foreground"
                           >
                             <input
                               type="checkbox"
@@ -1861,8 +1861,8 @@ const ArtistProfilePage = ({ artist }: Props) => {
                               className="mt-1"
                             />
                             <span className="min-w-0">
-                              <span className="block font-semibold text-white">{event.title}</span>
-                              <span className="mt-0.5 block text-xs text-slate-400">
+                              <span className="block font-semibold text-foreground">{event.title}</span>
+                              <span className="mt-0.5 block text-xs text-muted">
                                 {dateLabel}{timeLabel ? ` • ${timeLabel}` : ''}{event.venue_name ? ` • ${event.venue_name}` : ''}
                               </span>
                             </span>
@@ -1870,13 +1870,13 @@ const ArtistProfilePage = ({ artist }: Props) => {
                         );
                       })
                     ) : (
-                      <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-400">
+                      <p className="rounded-xl border border-line bg-subtle p-4 text-sm text-muted">
                         No approved upcoming events are available for this profile yet.
                       </p>
                     )}
                   </div>
                   {selectedTopPickIds.length === 0 && (
-                    <p className="mt-3 text-xs text-slate-500">
+                    <p className="mt-3 text-xs text-muted">
                       Previewing the Top Picks embed will show an empty state until you select and save at least one event.
                     </p>
                   )}
@@ -1886,7 +1886,7 @@ const ArtistProfilePage = ({ artist }: Props) => {
                 readOnly
                 value={embedSnippet}
                 aria-label={`${profileLabel} schedule embed code`}
-                className="mt-4 h-32 w-full resize-none rounded-xl border border-slate-700 bg-slate-950 p-3 font-mono text-xs leading-relaxed text-slate-200"
+                className="mt-4 h-32 w-full resize-none rounded-xl border border-line bg-surface p-3 font-mono text-xs leading-relaxed text-foreground"
                 onFocus={(event) => event.currentTarget.select()}
               />
               <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -1897,7 +1897,7 @@ const ArtistProfilePage = ({ artist }: Props) => {
                     setEmbedCopied(true);
                     window.setTimeout(() => setEmbedCopied(false), 2500);
                   }}
-                  className="rounded-xl bg-emerald-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300"
+                  className="rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-accent-contrast transition hover:bg-accent"
                 >
                   {embedCopied ? 'Copied' : 'Copy embed code'}
                 </button>
@@ -1905,7 +1905,7 @@ const ArtistProfilePage = ({ artist }: Props) => {
                   href={embedUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-sm font-semibold text-emerald-200 underline-offset-4 hover:underline"
+                  className="text-sm font-semibold text-link underline-offset-4 hover:underline"
                 >
                   Preview widget ↗
                 </a>
@@ -1917,14 +1917,14 @@ const ArtistProfilePage = ({ artist }: Props) => {
             <div className="flex flex-wrap gap-4">
               <button
                 onClick={() => router.push(`/artists/edit/${artist.slug}`)}
-                className="flex-1 rounded-2xl border border-blue-500/40 bg-blue-500/10 px-4 py-3 text-sm font-semibold text-blue-100 transition hover:border-blue-300 hover:text-white"
+                className="flex-1 rounded-2xl border border-accent/40 bg-subtle px-4 py-3 text-sm font-semibold text-link transition hover:border-accent hover:text-foreground"
               >
                 ✏️ Edit {profileLabel} Profile
               </button>
               <button
                 onClick={handleDelete}
                 disabled={deleting}
-                className="flex-1 rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-200 transition hover:border-red-400 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex-1 rounded-2xl border border-danger/50 bg-danger/10 px-4 py-3 text-sm font-semibold text-danger transition hover:border-danger/50 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
               >
                 🗑️ Delete Profile
               </button>

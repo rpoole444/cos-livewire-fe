@@ -4,6 +4,7 @@ import type { AppProps } from 'next/app';
 
 import { AuthProvider } from '@/context/AuthContext';
 import Layout from '@/components/Layout';
+import { ThemeProvider } from '@/components/ThemeProvider';
 import Router from 'next/router';
 import NProgress from 'nprogress';
 import '@/styles/globals.css';
@@ -46,7 +47,7 @@ export default function MyApp({ Component, pageProps, router }: AppProps) {
   }
 
   return (
-    <AuthProvider>
+    <ThemeProvider><AuthProvider>
       <Layout>
         <Head>
           <title>Alpine Groove Guide</title>
@@ -56,6 +57,6 @@ export default function MyApp({ Component, pageProps, router }: AppProps) {
         </Head>
         <Component {...pageProps} />
       </Layout>
-    </AuthProvider>
+    </AuthProvider></ThemeProvider>
   );
 }

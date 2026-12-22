@@ -297,36 +297,36 @@ const EventDetailPage = ({ event, events }: Props) => {
         />
       </Head>
 
-      <div className="relative min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-slate-50">
+      <div className="relative min-h-screen bg-canvas text-foreground">
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top,_rgba(16,185,129,0.12),_transparent_55%)]" />
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-10 lg:flex-row lg:gap-12 lg:py-16">
           <section className="flex-1 space-y-6">
-            <Link href="/" className="text-sm text-emerald-300 underline-offset-4 hover:text-emerald-200 hover:underline">
+            <Link href="/" className="text-sm text-link underline-offset-4 hover:text-link hover:underline">
               ← Back to all events
             </Link>
             <EventDetailCard event={currentEvent} user={user} expandDescription />
-            <section className="rounded-3xl border border-slate-800/80 bg-slate-950/70 p-6 shadow-xl shadow-black/30 sm:p-8">
+            <section className="rounded-3xl border border-line bg-surface p-6 shadow-xl shadow-black/5 sm:p-8">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">Profiles + links</p>
-                  <h2 className="mt-2 text-2xl font-semibold text-slate-50">Connect the dots</h2>
+                  <p className="text-xs font-semibold uppercase tracking-[0.3em] text-muted">Profiles + links</p>
+                  <h2 className="mt-2 text-2xl font-semibold text-foreground">Connect the dots</h2>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {currentEvent.claimed_artist ? (
-                    <span className="rounded-full border border-emerald-400/40 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-100">
+                    <span className="rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-xs font-semibold text-link">
                       Claimed by artist
                     </span>
                   ) : currentEvent.source ? (
-                    <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-100">
+                    <span className="rounded-full border border-warning/50 bg-warning/10 px-3 py-1 text-xs font-semibold text-warning">
                       Imported listing
                     </span>
                   ) : (
-                    <span className="rounded-full border border-cyan-400/40 bg-cyan-400/10 px-3 py-1 text-xs font-semibold text-cyan-100">
+                    <span className="rounded-full border border-accent/40 bg-subtle px-3 py-1 text-xs font-semibold text-link">
                       Community submitted
                     </span>
                   )}
                   {currentEvent.venue_profile_id && (
-                    <span className="rounded-full border border-cyan-400/40 bg-cyan-400/10 px-3 py-1 text-xs font-semibold text-cyan-100">
+                    <span className="rounded-full border border-accent/40 bg-subtle px-3 py-1 text-xs font-semibold text-link">
                       Venue linked
                     </span>
                   )}
@@ -334,49 +334,49 @@ const EventDetailPage = ({ event, events }: Props) => {
               </div>
 
               <div className="mt-5 grid gap-4 md:grid-cols-2">
-                <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-200">Venue</p>
-                  <h3 className="mt-2 text-xl font-semibold text-white">{venueDisplayName}</h3>
+                <div className="rounded-2xl border border-line bg-subtle p-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-link">Venue</p>
+                  <h3 className="mt-2 text-xl font-semibold text-foreground">{venueDisplayName}</h3>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {venueProfileHref ? (
-                      <Link href={venueProfileHref} className="rounded-full border border-cyan-300/50 px-3 py-1.5 text-xs font-semibold text-cyan-100 transition hover:bg-cyan-400/10">
+                      <Link href={venueProfileHref} className="rounded-full border border-accent/40 px-3 py-1.5 text-xs font-semibold text-link transition hover:bg-subtle">
                         View AGG venue page
                       </Link>
                     ) : (
-                      <Link href={venueSignupClaimHref} className="rounded-full border border-cyan-300/50 px-3 py-1.5 text-xs font-semibold text-cyan-100 transition hover:bg-cyan-400/10">
+                      <Link href={venueSignupClaimHref} className="rounded-full border border-accent/40 px-3 py-1.5 text-xs font-semibold text-link transition hover:bg-subtle">
                         Claim this venue
                       </Link>
                     )}
                     {venueWebsiteHref && (
-                      <a href={venueWebsiteHref} target="_blank" rel="noopener noreferrer" className="rounded-full border border-slate-600 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-slate-400">
+                      <a href={venueWebsiteHref} target="_blank" rel="noopener noreferrer" className="rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-foreground transition hover:border-line">
                         Venue website
                       </a>
                     )}
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-200">Artist</p>
-                  <h3 className="mt-2 text-xl font-semibold text-white">
+                <div className="rounded-2xl border border-line bg-subtle p-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-link">Artist</p>
+                  <h3 className="mt-2 text-xl font-semibold text-foreground">
                     {currentEvent.claimed_artist?.display_name || currentEvent.title}
                   </h3>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {artistProfileHref ? (
-                      <Link href={artistProfileHref} className="rounded-full border border-emerald-300/50 px-3 py-1.5 text-xs font-semibold text-emerald-100 transition hover:bg-emerald-400/10">
+                      <Link href={artistProfileHref} className="rounded-full border border-accent/40 px-3 py-1.5 text-xs font-semibold text-link transition hover:bg-accent/10">
                         View AGG artist page
                       </Link>
                     ) : (
-                      <a href="#claim-listing" className="rounded-full border border-emerald-300/50 px-3 py-1.5 text-xs font-semibold text-emerald-100 transition hover:bg-emerald-400/10">
+                      <a href="#claim-listing" className="rounded-full border border-accent/40 px-3 py-1.5 text-xs font-semibold text-link transition hover:bg-accent/10">
                         Claim this event
                       </a>
                     )}
                     {artistWebsiteHref && (
-                      <a href={artistWebsiteHref} target="_blank" rel="noopener noreferrer" className="rounded-full border border-slate-600 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-slate-400">
+                      <a href={artistWebsiteHref} target="_blank" rel="noopener noreferrer" className="rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-foreground transition hover:border-line">
                         Artist website
                       </a>
                     )}
                     {eventInfoHref && (
-                      <a href={eventInfoHref} target="_blank" rel="noopener noreferrer" className="rounded-full border border-sun-gold/60 px-3 py-1.5 text-xs font-semibold text-sun-gold transition hover:bg-sun-gold/10">
+                      <a href={eventInfoHref} target="_blank" rel="noopener noreferrer" className="rounded-full border border-accent/40 px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent/10">
                         Event / tickets
                       </a>
                     )}
@@ -385,9 +385,9 @@ const EventDetailPage = ({ event, events }: Props) => {
               </div>
 
               {missingKeyDetails.length > 0 && (
-                <div className="mt-5 rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4 text-sm text-amber-50">
+                <div className="mt-5 rounded-2xl border border-warning/50 bg-warning/10 p-4 text-sm text-warning">
                   <p className="font-semibold">This listing could use more detail.</p>
-                  <p className="mt-1 text-amber-50/80">
+                  <p className="mt-1 text-warning">
                     Missing: {missingKeyDetails.join(", ")}. Artists and venues can claim or improve this listing so fans get the best version of the show.
                   </p>
                   <a href="#claim-listing" className="mt-3 inline-flex rounded-lg bg-amber-300 px-4 py-2 text-xs font-black text-slate-950 transition hover:bg-amber-200">
@@ -397,25 +397,25 @@ const EventDetailPage = ({ event, events }: Props) => {
               )}
             </section>
 
-            <section id="claim-listing" className="scroll-mt-24 rounded-3xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/15 via-slate-950/80 to-slate-950 p-6 shadow-xl shadow-black/30 sm:p-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-emerald-300">Claim / improve listing</p>
+            <section id="claim-listing" className="scroll-mt-24 rounded-3xl border border-accent/40 bg-gradient-to-br from-accent/10 via-surface to-surface p-6 shadow-xl shadow-black/5 sm:p-8">
+              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-link">Claim / improve listing</p>
               {currentEvent.claimed_artist && currentEvent.venue_profile_id ? (
                 <div className="mt-3 space-y-3">
-                  <h2 className="text-xl font-semibold text-slate-50">
+                  <h2 className="text-xl font-semibold text-foreground">
                     Connected to {currentEvent.claimed_artist.display_name}
                   </h2>
-                  <p className="text-sm text-slate-300">
+                  <p className="text-sm text-foreground">
                     This event is attached to the artist profile and will appear on that artist&apos;s schedule and embeds.
                   </p>
                   {alreadyClaimedByViewer && (
                     <div className="space-y-3">
-                      <div className="rounded-2xl border border-emerald-400/40 bg-emerald-400/10 p-4 text-sm text-emerald-50">
+                      <div className="rounded-2xl border border-accent/40 bg-accent/10 p-4 text-sm text-link">
                         <p className="font-semibold">Claim approved.</p>
                         <p className="mt-1">You can now edit this listing and make it stronger.</p>
                       </div>
                       <Link
                         href={`/events/edit/${currentEvent.id}`}
-                        className="inline-flex items-center justify-center rounded-lg bg-emerald-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300"
+                        className="inline-flex items-center justify-center rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-accent-contrast transition hover:bg-accent"
                       >
                         Improve this listing
                       </Link>
@@ -424,43 +424,43 @@ const EventDetailPage = ({ event, events }: Props) => {
                 </div>
               ) : user && canRequestAnyClaim ? (
                 <div className="mt-3 space-y-4">
-                  <h2 className="text-2xl font-semibold text-slate-50">Claim this listing</h2>
-                  <p className="text-sm text-slate-300">
+                  <h2 className="text-2xl font-semibold text-foreground">Claim this listing</h2>
+                  <p className="text-sm text-foreground">
                     Claim this listing to update the poster, ticket link, description, lineup, time, and event details.
                     Artist claims go through admin review so the public calendar stays trustworthy.
                   </p>
-                  <div className="grid gap-2 rounded-2xl border border-slate-700 bg-slate-950/70 p-4 text-xs text-slate-300 sm:grid-cols-3">
-                    <span><strong className="block text-emerald-200">1. Request</strong>Select your artist profile.</span>
-                    <span><strong className="block text-emerald-200">2. Admin approves</strong>This prevents bad claims.</span>
-                    <span><strong className="block text-emerald-200">3. Improve</strong>Make the listing stronger.</span>
+                  <div className="grid gap-2 rounded-2xl border border-line bg-surface p-4 text-xs text-foreground sm:grid-cols-3">
+                    <span><strong className="block text-link">1. Request</strong>Select your artist profile.</span>
+                    <span><strong className="block text-link">2. Admin approves</strong>This prevents bad claims.</span>
+                    <span><strong className="block text-link">3. Improve</strong>Make the listing stronger.</span>
                   </div>
                   {!canRequestArtistClaim && currentEvent.claimed_artist ? (
-                    <div className="rounded-2xl border border-emerald-400/40 bg-emerald-400/10 p-4 text-sm text-emerald-50">
+                    <div className="rounded-2xl border border-accent/40 bg-accent/10 p-4 text-sm text-link">
                       <p className="font-semibold">Artist connected.</p>
                       <p className="mt-1">
                         This event is attached to {currentEvent.claimed_artist.display_name}. Venue managers can still claim the venue side if needed.
                       </p>
                     </div>
                   ) : pendingArtistClaimForViewer ? (
-                    <div className="rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4 text-sm text-amber-50">
+                    <div className="rounded-2xl border border-warning/50 bg-warning/10 p-4 text-sm text-warning">
                       <p className="font-semibold">Artist claim pending.</p>
                       <p className="mt-1">
                         Your request for {pendingArtistClaimForViewer.profile_display_name || pendingArtistClaimForViewer.artist_display_name} is waiting for admin approval.
                       </p>
                     </div>
                   ) : claimStatus === "success" ? (
-                    <div className={`rounded-2xl border border-emerald-400/40 bg-emerald-400/10 p-4 text-sm text-emerald-50 ${claimIntent === "artist" ? "" : "hidden"}`}>
+                    <div className={`rounded-2xl border border-accent/40 bg-subtle p-4 text-sm text-link ${claimIntent === "artist" ? "" : "hidden"}`}>
                       Your claim request is waiting for admin approval.
                     </div>
                   ) : artistProfiles.length > 0 ? (
                     <div className="space-y-3">
-                      <label className="block text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">
+                      <label className="block text-xs font-semibold uppercase tracking-[0.22em] text-muted">
                         Artist profile
                       </label>
                       <select
                         value={selectedProfileId}
                         onChange={(e) => setSelectedProfileId(e.target.value ? Number(e.target.value) : "")}
-                        className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
+                        className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/40"
                       >
                         <option value="">Choose artist profile</option>
                         {artistProfiles.map((profile) => (
@@ -473,55 +473,55 @@ const EventDetailPage = ({ event, events }: Props) => {
                         type="button"
                         onClick={() => handleClaimEvent("artist")}
                         disabled={claimStatus === "loading" && claimIntent === "artist"}
-                        className="inline-flex w-full items-center justify-center rounded-lg bg-emerald-400 px-4 py-3 text-sm font-black text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                        className="inline-flex w-full items-center justify-center rounded-lg bg-accent px-4 py-3 text-sm font-black text-accent-contrast shadow-lg shadow-emerald-500/20 transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                       >
                         {claimStatus === "loading" && claimIntent === "artist" ? "Sending claim…" : "Claim as artist"}
                       </button>
                     </div>
                   ) : (
-                    <div className="rounded-2xl border border-slate-700 bg-slate-950/70 p-4 text-sm text-slate-300">
+                    <div className="rounded-2xl border border-line bg-surface p-4 text-sm text-foreground">
                       You need an artist profile before you can claim gigs.
-                      <Link href={artistSignupClaimHref} className="ml-2 font-semibold text-emerald-300 hover:text-emerald-200">
+                      <Link href={artistSignupClaimHref} className="ml-2 font-semibold text-link hover:text-link">
                         Create an artist page
                       </Link>
                     </div>
                   )}
-                  <div className="rounded-2xl border border-cyan-400/30 bg-cyan-500/10 p-4 text-sm text-cyan-50">
+                  <div className="rounded-2xl border border-accent/40 bg-subtle p-4 text-sm text-link">
                     <p className="font-semibold">Do you manage this venue?</p>
-                    <p className="mt-1 text-cyan-50/75">
+                    <p className="mt-1 text-link">
                       Venue managers can connect a venue profile, keep room details current, and edit linked venue events.
                     </p>
                     <div className="mt-3 space-y-3">
                       {!canRequestVenueClaim && currentEvent.venue_profile_id ? (
-                        <div className="rounded-xl border border-emerald-300/40 bg-emerald-300/10 p-3 text-emerald-50">
+                        <div className="rounded-xl border border-accent/40 bg-accent/10 p-3 text-link">
                           <p className="font-semibold">Venue connected.</p>
-                          <p className="mt-1 text-emerald-50/80">
+                          <p className="mt-1 text-link">
                             This event is already linked to a venue profile.
                           </p>
                         </div>
                       ) : pendingVenueClaimForViewer ? (
-                        <div className="rounded-xl border border-amber-300/40 bg-amber-300/10 p-3 text-amber-50">
+                        <div className="rounded-xl border border-warning/50 bg-warning/10 p-3 text-warning">
                           <p className="font-semibold">Venue claim pending.</p>
-                          <p className="mt-1 text-amber-50/80">
+                          <p className="mt-1 text-warning">
                             Your request for {pendingVenueClaimForViewer.profile_display_name || pendingVenueClaimForViewer.artist_display_name} is waiting for admin approval.
                           </p>
                         </div>
                       ) : linkedManagedVenueProfile ? (
                         <Link
                           href={`/artists/edit/${linkedManagedVenueProfile.slug}`}
-                          className="inline-flex items-center justify-center rounded-lg border border-cyan-300/60 px-4 py-2 text-xs font-semibold text-cyan-50 transition hover:bg-cyan-400/10"
+                          className="inline-flex items-center justify-center rounded-lg border border-accent/40 px-4 py-2 text-xs font-semibold text-link transition hover:bg-subtle"
                         >
                           Manage venue profile
                         </Link>
                       ) : venueProfiles.length > 0 ? (
                         <div className="space-y-3">
-                          <label className="block text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                          <label className="block text-[11px] font-semibold uppercase tracking-[0.22em] text-link">
                             Venue profile
                           </label>
                           <select
                             value={selectedVenueProfileId}
                             onChange={(e) => setSelectedVenueProfileId(e.target.value ? Number(e.target.value) : "")}
-                            className="w-full rounded-xl border border-cyan-300/30 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-300/20"
+                            className="w-full rounded-xl border border-accent/40 bg-surface px-3 py-2 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/40"
                           >
                             <option value="">Choose venue profile</option>
                             {venueProfiles.map((profile) => (
@@ -534,7 +534,7 @@ const EventDetailPage = ({ event, events }: Props) => {
                             type="button"
                             onClick={() => handleClaimEvent("venue")}
                             disabled={claimStatus === "loading" && claimIntent === "venue"}
-                            className="inline-flex w-full items-center justify-center rounded-lg border border-cyan-300/70 px-4 py-2.5 text-xs font-semibold text-cyan-50 transition hover:bg-cyan-400/10 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                            className="inline-flex w-full items-center justify-center rounded-lg border border-accent/40 px-4 py-2.5 text-xs font-semibold text-link transition hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                           >
                             {claimStatus === "loading" && claimIntent === "venue" ? "Sending venue claim…" : "Claim as venue"}
                           </button>
@@ -542,20 +542,20 @@ const EventDetailPage = ({ event, events }: Props) => {
                       ) : (
                         <Link
                           href={venueSignupClaimHref}
-                          className="inline-flex items-center justify-center rounded-lg border border-cyan-300/60 px-4 py-2 text-xs font-semibold text-cyan-50 transition hover:bg-cyan-400/10"
+                          className="inline-flex items-center justify-center rounded-lg border border-accent/40 px-4 py-2 text-xs font-semibold text-link transition hover:bg-subtle"
                         >
                           Create / claim venue page
                         </Link>
                       )}
                       {claimStatus === "success" && claimIntent === "venue" && (
-                        <div className="rounded-xl border border-emerald-400/40 bg-emerald-400/10 p-3 text-emerald-50">
+                        <div className="rounded-xl border border-accent/40 bg-accent/10 p-3 text-link">
                           Your venue claim request is waiting for admin approval.
                         </div>
                       )}
                     </div>
                   </div>
                   {(rejectedArtistClaimForViewer || rejectedVenueClaimForViewer) && (
-                    <div className="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-100">
+                    <div className="rounded-2xl border border-danger/50 bg-danger/10 p-4 text-sm text-danger">
                       <p className="font-semibold">Claim rejected.</p>
                       <p className="mt-1">
                         This request was not approved{(rejectedArtistClaimForViewer || rejectedVenueClaimForViewer)?.admin_notes ? `: ${(rejectedArtistClaimForViewer || rejectedVenueClaimForViewer)?.admin_notes}` : "."}
@@ -565,34 +565,34 @@ const EventDetailPage = ({ event, events }: Props) => {
                 </div>
               ) : !user && canRequestAnyClaim ? (
                 <div className="mt-3 space-y-3">
-                  <h2 className="text-2xl font-semibold text-slate-50">Are you the artist or venue?</h2>
-                  <p className="text-sm text-slate-300">
+                  <h2 className="text-2xl font-semibold text-foreground">Are you the artist or venue?</h2>
+                  <p className="text-sm text-foreground">
                     Log in to claim this listing. Once approved, artists can improve the public listing with the right
                     poster, ticket link, description, lineup, and event details.
                   </p>
                   <div className="flex flex-col gap-2 sm:flex-row">
                     <Link
                       href={loginClaimHref}
-                      className="inline-flex items-center justify-center rounded-lg bg-emerald-400 px-4 py-2.5 text-sm font-black text-slate-950 transition hover:bg-emerald-300"
+                      className="inline-flex items-center justify-center rounded-lg bg-accent px-4 py-2.5 text-sm font-black text-accent-contrast transition hover:bg-accent"
                     >
                       Log in to claim
                     </Link>
                     <Link
                       href={artistSignupClaimHref}
-                      className="inline-flex items-center justify-center rounded-lg border border-emerald-400/60 px-4 py-2.5 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-500/10"
+                      className="inline-flex items-center justify-center rounded-lg border border-accent/40 px-4 py-2.5 text-sm font-semibold text-link transition hover:bg-accent/10"
                     >
                       Create artist page
                     </Link>
                     <Link
                       href={venueSignupClaimHref}
-                      className="inline-flex items-center justify-center rounded-lg border border-cyan-400/60 px-4 py-2.5 text-sm font-semibold text-cyan-100 transition hover:bg-cyan-500/10"
+                      className="inline-flex items-center justify-center rounded-lg border border-accent/40 px-4 py-2.5 text-sm font-semibold text-link transition hover:bg-subtle"
                     >
                       Create venue page
                     </Link>
                   </div>
                 </div>
               ) : (
-                <div className="mt-3 rounded-2xl border border-slate-700 bg-slate-950/70 p-4 text-sm text-slate-300">
+                <div className="mt-3 rounded-2xl border border-line bg-surface p-4 text-sm text-foreground">
                   This listing is already connected or verified. Admins and approved profile owners can keep it updated.
                 </div>
               )}
@@ -600,8 +600,8 @@ const EventDetailPage = ({ event, events }: Props) => {
                 <div
                   className={`mt-4 rounded-2xl border p-4 text-sm ${
                     claimStatus === "error"
-                      ? "border-rose-500/40 bg-rose-500/10 text-rose-100"
-                      : "border-emerald-400/40 bg-emerald-400/10 text-emerald-50"
+                      ? "border-danger/50 bg-danger/10 text-danger"
+                      : "border-accent/40 bg-accent/10 text-link"
                   }`}
                 >
                   <p>{claimMessage}</p>
@@ -613,7 +613,7 @@ const EventDetailPage = ({ event, events }: Props) => {
               <div className="flex flex-wrap gap-3">
                 <Link
                   href={`/events/edit/${currentEvent.id}`}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-400/60 px-4 py-2.5 text-sm font-semibold text-emerald-200 transition hover:border-emerald-300 hover:text-white"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-accent/40 px-4 py-2.5 text-sm font-semibold text-link transition hover:border-accent hover:text-foreground"
                 >
                   <Pencil className="h-4 w-4" />
                   Edit event
@@ -622,7 +622,7 @@ const EventDetailPage = ({ event, events }: Props) => {
                   <button
                     type="button"
                     onClick={handleDeleteEvent}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-rose-500/60 px-4 py-2.5 text-sm font-semibold text-rose-100 transition hover:border-rose-300 hover:bg-rose-500/10"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-danger/50 px-4 py-2.5 text-sm font-semibold text-danger transition hover:border-danger/50 hover:bg-danger/10"
                   >
                     <Trash2 className="h-4 w-4" />
                     Delete event
@@ -633,19 +633,19 @@ const EventDetailPage = ({ event, events }: Props) => {
             {canManage && <EventQualityChecklist event={currentEvent} canEdit />}
 
             {currentEvent.description && (
-              <section className="rounded-3xl border border-slate-800/80 bg-slate-950/60 p-6 shadow-xl shadow-black/30 sm:p-8">
-                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">About this show</p>
-                <p className="mt-3 text-sm leading-relaxed text-slate-300 whitespace-pre-line">{currentEvent.description}</p>
+              <section className="rounded-3xl border border-line bg-surface p-6 shadow-xl shadow-black/5 sm:p-8">
+                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-muted">About this show</p>
+                <p className="mt-3 text-sm leading-relaxed text-foreground whitespace-pre-line">{currentEvent.description}</p>
               </section>
             )}
 
-            <section className="rounded-3xl border border-slate-800/80 bg-slate-950/60 p-6 shadow-xl shadow-black/30 sm:p-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">Spread the word</p>
+            <section className="rounded-3xl border border-line bg-surface p-6 shadow-xl shadow-black/5 sm:p-8">
+              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-muted">Spread the word</p>
               <div className="mt-4 flex flex-wrap gap-3">
                 {mapsUrl && (
                   <button
                     onClick={getDirections}
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-500/40 transition hover:-translate-y-[1px] hover:bg-emerald-400 active:translate-y-0 sm:flex-none"
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-accent-contrast shadow-lg shadow-emerald-500/40 transition hover:-translate-y-[1px] hover:bg-accent active:translate-y-0 sm:flex-none"
                   >
                     <FaLocationArrow /> Get directions
                   </button>
@@ -660,7 +660,7 @@ const EventDetailPage = ({ event, events }: Props) => {
                       });
                     }
                   }}
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-emerald-400/70 hover:bg-slate-900/60"
+                  className="inline-flex items-center gap-2 rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-foreground transition hover:border-accent/40 hover:bg-subtle"
                 >
                   <FaShareAlt /> Share
                 </button>
@@ -670,7 +670,7 @@ const EventDetailPage = ({ event, events }: Props) => {
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-emerald-400/70 hover:bg-slate-900/60"
+                  className="inline-flex items-center gap-2 rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-foreground transition hover:border-accent/40 hover:bg-subtle"
                 >
                   <FaFacebookF /> Facebook
                 </a>
@@ -680,7 +680,7 @@ const EventDetailPage = ({ event, events }: Props) => {
                   )}&text=${encodeURIComponent(currentEvent.title)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-emerald-400/70 hover:bg-slate-900/60"
+                  className="inline-flex items-center gap-2 rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-foreground transition hover:border-accent/40 hover:bg-subtle"
                 >
                   <FaTwitter /> Share on X
                 </a>
@@ -689,7 +689,7 @@ const EventDetailPage = ({ event, events }: Props) => {
                     navigator.clipboard.writeText(`https://app.alpinegrooveguide.com/share/${currentEvent.slug}`);
                     alert("Link copied to clipboard!");
                   }}
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-emerald-400/70 hover:bg-slate-900/60"
+                  className="inline-flex items-center gap-2 rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-foreground transition hover:border-accent/40 hover:bg-subtle"
                 >
                   <FaLink /> Copy link
                 </button>
@@ -712,15 +712,15 @@ const EventDetailPage = ({ event, events }: Props) => {
                 />
               </div>
             ) : (
-              <div className="rounded-3xl border border-slate-800/80 bg-slate-950/70 p-6 shadow-xl shadow-black/30">
+              <div className="rounded-3xl border border-line bg-surface p-6 shadow-xl shadow-black/5">
                 {authMode === "login" ? (
                   <div className="space-y-6">
                     <div className="space-y-2 text-center">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-emerald-400">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-link">
                         Alpine Groove Guide
                       </p>
-                      <h2 className="text-xl font-semibold text-slate-50">Welcome back</h2>
-                      <p className="text-sm text-slate-400">
+                      <h2 className="text-xl font-semibold text-foreground">Welcome back</h2>
+                      <p className="text-sm text-muted">
                         Sign in to RSVP, save shows, and manage Pro pages for your artist, venue, or promoter series.
                       </p>
                     </div>
@@ -729,11 +729,11 @@ const EventDetailPage = ({ event, events }: Props) => {
                 ) : (
                   <div className="space-y-6">
                     <div className="space-y-2 text-center">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-emerald-400">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-link">
                         Alpine Groove Guide
                       </p>
-                      <h2 className="text-xl font-semibold text-slate-50">Create an account</h2>
-                      <p className="text-sm text-slate-400">
+                      <h2 className="text-xl font-semibold text-foreground">Create an account</h2>
+                      <p className="text-sm text-muted">
                         Build your Pro page as an artist, venue, or promoter and see your shows featured.
                       </p>
                     </div>
@@ -742,7 +742,7 @@ const EventDetailPage = ({ event, events }: Props) => {
                 )}
                 <button
                   onClick={switchAuthMode}
-                  className="mt-6 w-full text-center text-xs text-emerald-400 underline-offset-2 hover:text-emerald-300 hover:underline"
+                  className="mt-6 w-full text-center text-xs text-link underline-offset-2 hover:text-link hover:underline"
                 >
                   {authMode === "login" ? "Need an account? Register" : "Already have an account? Login"}
                 </button>

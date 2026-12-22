@@ -15,18 +15,87 @@
   --agg-mist-cream: #f3dfa6;
 }
 
-html {
-  background: var(--agg-night-black);
+/* Semantic RGB triplets support Tailwind opacity modifiers. Legacy artwork
+   colors above intentionally remain fixed so posters and print exports do not
+   change with the browser theme. */
+:root {
+  color-scheme: light;
+  --agg-rgb-bg: 247 245 239;
+  --agg-rgb-surface: 255 255 255;
+  --agg-rgb-text: 27 41 34;
+  --agg-rgb-muted: 79 97 87;
+  --agg-rgb-border: 217 222 213;
+  --agg-rgb-subtle: 232 238 232;
+  --agg-rgb-accent: 39 90 73;
+  --agg-rgb-on-accent: 255 255 255;
+  --agg-rgb-link: 39 90 73;
+  --agg-rgb-warning: 132 76 15;
+  --agg-rgb-danger: 176 32 54;
+  --agg-bg: rgb(var(--agg-rgb-bg));
+  --agg-surface: rgb(var(--agg-rgb-surface));
+  --agg-text: rgb(var(--agg-rgb-text));
+  --agg-muted: rgb(var(--agg-rgb-muted));
+  --agg-border: rgb(var(--agg-rgb-border));
+  --agg-subtle: rgb(var(--agg-rgb-subtle));
+  --agg-accent: rgb(var(--agg-rgb-accent));
+  --agg-accent-text: rgb(var(--agg-rgb-on-accent));
 }
-
-body {
-  @apply font-sans;
-  min-height: 100vh;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --agg-rgb-bg: 17 24 21;
+    --agg-rgb-surface: 28 40 36;
+    --agg-rgb-text: 245 240 228;
+    --agg-rgb-muted: 188 201 190;
+    --agg-rgb-border: 64 85 74;
+    --agg-rgb-subtle: 40 63 53;
+    --agg-rgb-accent: 224 184 97;
+    --agg-rgb-on-accent: 24 37 30;
+    --agg-rgb-link: 168 207 181;
+  --agg-rgb-warning: 245 195 105;
+  --agg-rgb-danger: 253 164 175;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --agg-rgb-bg: 17 24 21;
+  --agg-rgb-surface: 28 40 36;
+  --agg-rgb-text: 245 240 228;
+  --agg-rgb-muted: 188 201 190;
+  --agg-rgb-border: 64 85 74;
+  --agg-rgb-subtle: 40 63 53;
+  --agg-rgb-accent: 224 184 97;
+  --agg-rgb-on-accent: 24 37 30;
+  --agg-rgb-link: 168 207 181;
+  --agg-rgb-warning: 245 195 105;
+  --agg-rgb-danger: 253 164 175;
+}
+html { background: var(--agg-bg); }
+body { @apply font-sans; min-height: 100vh; color: var(--agg-text); background: var(--agg-bg); }
+:focus-visible { outline: 2px solid var(--agg-accent); outline-offset: 3px; }
+#nprogress .bar { background: var(--agg-accent); }
+.agg-surface-panel {
+  border: 1px solid var(--agg-border);
+  background: var(--agg-surface);
+  border-radius: 0.875rem;
+}
+.agg-legacy-content {
+  /* Keep unconverted administrative forms readable until those individual
+     forms can be exercised in both themes. Header/footer still follow theme. */
   color: var(--agg-warm-ivory);
-  background:
-    radial-gradient(circle at 12% 0%, rgba(79, 120, 112, 0.15), transparent 30rem),
-    radial-gradient(circle at 88% 15%, rgba(184, 100, 50, 0.1), transparent 24rem),
-    var(--agg-night-black);
+  background: var(--agg-night-black);
+  color-scheme: dark;
+  --agg-rgb-bg: 17 24 21;
+  --agg-rgb-surface: 28 40 36;
+  --agg-rgb-text: 245 240 228;
+  --agg-rgb-muted: 188 201 190;
+  --agg-rgb-border: 64 85 74;
+  --agg-rgb-subtle: 40 63 53;
+  --agg-rgb-accent: 224 184 97;
+  --agg-rgb-on-accent: 24 37 30;
+  --agg-rgb-link: 168 207 181;
+  --agg-rgb-warning: 245 195 105;
+  --agg-rgb-danger: 253 164 175;
 }
 
 a {
@@ -113,7 +182,7 @@ a {
 
 /* Keep native date/time picker icons high-contrast so users know they can click them. */
 .agg-date-time-input::-webkit-calendar-picker-indicator {
-  filter: invert(1);
+  filter: none;
   opacity: 0.9;
   cursor: pointer;
 }

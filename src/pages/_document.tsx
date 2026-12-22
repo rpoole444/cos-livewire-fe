@@ -1,10 +1,13 @@
 import { Html, Head, Main, NextScript } from 'next/document';
+import { THEME_BOOTSTRAP } from '@/components/ThemeProvider';
 
 export default function Document() {
   return (
-    <Html lang="en">
+    <Html lang="en" suppressHydrationWarning>
       <Head>
-        <meta name="theme-color" content="#0B0C09" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
+        <meta name="theme-color" content="#F7F5EF" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#111815" media="(prefers-color-scheme: dark)" />
         <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
         <link rel="icon" type="image/png" sizes="128x128" href="/favicon-128.png" />
         <link rel="apple-touch-icon" sizes="256x256" href="/favicon-256.png" />
@@ -13,7 +16,7 @@ export default function Document() {
           rel="stylesheet"
         />
       </Head>
-      <body className="bg-black text-ivory">
+      <body className="bg-canvas text-foreground">
         <Main />
         <NextScript />
       </body>

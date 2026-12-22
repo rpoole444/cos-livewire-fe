@@ -105,22 +105,22 @@ const SupportTipSection: React.FC<SupportTipSectionProps> = ({
   const disabled = submitting || (requireAuth && !user);
 
   return (
-    <section className={`rounded-3xl border border-slate-800/80 bg-slate-950/70 p-6 shadow-xl shadow-black/30 ${className}`}>
+    <section className={`rounded-3xl border border-line bg-surface p-6 shadow-xl shadow-black/5 ${className}`}>
       <div className="space-y-2">
-        <p className="text-xs uppercase tracking-[0.3em] text-slate-400">Support</p>
-        <h3 className="text-2xl font-semibold text-white">{title}</h3>
-        <p className="text-sm text-slate-300">{description}</p>
+        <p className="text-xs uppercase tracking-[0.3em] text-muted">Support</p>
+        <h3 className="text-2xl font-semibold text-foreground">{title}</h3>
+        <p className="text-sm text-foreground">{description}</p>
       </div>
 
       {(showTipSuccess || showTipCancelled) && (
         <div className="mt-3 space-y-2">
           {showTipSuccess && (
-            <div className="rounded-lg border border-emerald-400/60 bg-emerald-500/10 px-4 py-2 text-sm text-emerald-200">
+            <div className="rounded-lg border border-accent/40 bg-accent/10 px-4 py-2 text-sm text-link">
               🙌 Thanks for supporting Alpine Groove Guide! Your tip went through.
             </div>
           )}
           {showTipCancelled && (
-            <div className="rounded-lg border border-amber-400/60 bg-amber-500/10 px-4 py-2 text-sm text-amber-100">
+            <div className="rounded-lg border border-warning/50 bg-warning/10 px-4 py-2 text-sm text-warning">
               Tip was cancelled. No charge was made.
             </div>
           )}
@@ -161,12 +161,12 @@ const SupportTipSection: React.FC<SupportTipSectionProps> = ({
             setError(null);
           }}
           placeholder="Custom amount"
-          className="w-32 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none"
+          className="w-32 rounded-lg border border-line bg-subtle px-3 py-2 text-sm text-foreground focus:border-accent focus:outline-none"
         />
-        <span className="text-sm text-slate-400">$</span>
+        <span className="text-sm text-muted">$</span>
       </div>
 
-      {error && <p className="mt-2 text-xs text-rose-300">{error}</p>}
+      {error && <p className="mt-2 text-xs text-danger">{error}</p>}
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <button
@@ -181,7 +181,7 @@ const SupportTipSection: React.FC<SupportTipSectionProps> = ({
         >
           {submitting ? 'Starting checkout…' : buttonLabel}
         </button>
-        <p className="text-xs text-slate-500">Powered by Stripe Checkout</p>
+        <p className="text-xs text-muted">Powered by Stripe Checkout</p>
       </div>
     </section>
   );

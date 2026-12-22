@@ -93,29 +93,29 @@ export default function EventsRegionPage({
         />
       </Head>
 
-      <main className="min-h-screen bg-[#050806] px-4 py-10 text-ivory sm:px-6">
+      <main className="min-h-screen bg-[#050806] px-4 py-10 text-foreground sm:px-6">
         <div className="mx-auto max-w-7xl space-y-8">
-          <section className="agg-corner-frame border border-gold/40 bg-gradient-to-br from-[#192018] via-black to-[#0b0c09] p-6 shadow-2xl shadow-black/40 sm:p-8">
-            <p className="text-xs font-black uppercase tracking-[0.35em] text-alpine">Regional Calendar</p>
+          <section className="agg-corner-frame border border-accent/40 bg-surface p-6 shadow-2xl shadow-black/5 sm:p-8">
+            <p className="text-xs font-black uppercase tracking-[0.35em] text-link">Regional Calendar</p>
             <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_320px] lg:items-end">
               <div>
-                <h1 className="agg-display max-w-4xl text-4xl font-semibold leading-tight text-sun-gold sm:text-6xl">
+                <h1 className="agg-display max-w-4xl text-4xl font-semibold leading-tight text-accent sm:text-6xl">
                   Live Music in {regionLabel}
                 </h1>
-                <p className="mt-4 max-w-3xl text-base leading-7 text-mist sm:text-lg">{description}</p>
-                <div className="mt-5 flex flex-wrap gap-3 text-sm text-ivory/70">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-black/35 px-4 py-2">
-                    <CalendarDays className="h-4 w-4 text-sun-gold" />
+                <p className="mt-4 max-w-3xl text-base leading-7 text-foreground sm:text-lg">{description}</p>
+                <div className="mt-5 flex flex-wrap gap-3 text-sm text-foreground">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-surface px-4 py-2">
+                    <CalendarDays className="h-4 w-4 text-accent" />
                     {upcomingEventCount} upcoming {upcomingEventCount === 1 ? 'show' : 'shows'}
                   </span>
-                  <span className="inline-flex items-center gap-2 rounded-full border border-alpine/40 bg-black/35 px-4 py-2">
-                    <MapPin className="h-4 w-4 text-alpine" />
+                  <span className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-surface px-4 py-2">
+                    <MapPin className="h-4 w-4 text-link" />
                     {regionLabel}
                   </span>
                 </div>
               </div>
-              <div className="rounded-2xl border border-slate-800 bg-black/45 p-4">
-                <p className="text-xs font-black uppercase tracking-[0.25em] text-slate-400">Explore nearby</p>
+              <div className="rounded-2xl border border-line bg-surface p-4">
+                <p className="text-xs font-black uppercase tracking-[0.25em] text-muted">Explore nearby</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {MUSIC_REGIONS.map((option) => (
                     <Link
@@ -123,7 +123,7 @@ export default function EventsRegionPage({
                       href={`/events/${option.slug}`}
                       className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${
                         option.slug === region
-                          ? 'border-gold bg-gold text-night'
+                          ? 'border-accent bg-accent text-accent-contrast'
                           : 'border-slate-700 text-slate-200 hover:border-emerald-300'
                       }`}
                     >
@@ -136,7 +136,7 @@ export default function EventsRegionPage({
           </section>
 
           {!indexability.shouldIndex && (
-            <section className="rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4 text-sm text-amber-50">
+            <section className="rounded-2xl border border-warning/50 bg-warning/10 p-4 text-sm text-warning">
               This regional page is available for visitors, but it is currently marked noindex until it has at least 3 upcoming shows.
             </section>
           )}
@@ -145,18 +145,18 @@ export default function EventsRegionPage({
             <div className="space-y-5">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.3em] text-alpine">Upcoming Shows</p>
-                  <h2 className="agg-display mt-1 text-3xl font-semibold text-sun-gold">
+                  <p className="text-xs font-black uppercase tracking-[0.3em] text-link">Upcoming Shows</p>
+                  <h2 className="agg-display mt-1 text-3xl font-semibold text-accent">
                     {events.length ? `${events.length} shows listed` : 'No shows listed yet'}
                   </h2>
                 </div>
-                <Link href="/eventSubmission" className="text-sm font-bold text-emerald-300 hover:text-emerald-200">
+                <Link href="/eventSubmission" className="text-sm font-bold text-link hover:text-link">
                   Submit a show →
                 </Link>
               </div>
 
               {events.length ? (
-                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="grid gap-3">
                   {events.map((event) => (
                     <EventCard
                       key={event.id}
@@ -164,6 +164,7 @@ export default function EventsRegionPage({
                       title={event.title}
                       slug={event.slug}
                       startTime={buildEventDateTime(event.date, event.start_time) || event.date}
+                      timeKnown={Boolean(event.start_time)}
                       city={eventCity(event)}
                       region={event.region}
                       venueName={event.venue_profile_display_name || event.venue_name}
@@ -181,24 +182,24 @@ export default function EventsRegionPage({
                   ))}
                 </div>
               ) : (
-                <div className="rounded-3xl border border-slate-800 bg-slate-950/75 p-8 text-slate-300">
+                <div className="rounded-3xl border border-line bg-surface p-8 text-foreground">
                   No approved upcoming events are listed for {regionLabel} yet. Add a show or check All Front Range.
                 </div>
               )}
             </div>
 
             <aside className="space-y-5">
-              <section className="rounded-3xl border border-slate-800 bg-slate-950/75 p-5">
-                <Music2 className="h-6 w-6 text-sun-gold" />
-                <h2 className="mt-3 text-xl font-bold text-white">Make this page stronger</h2>
-                <p className="mt-2 text-sm leading-6 text-slate-400">
+              <section className="rounded-3xl border border-line bg-surface p-5">
+                <Music2 className="h-6 w-6 text-accent" />
+                <h2 className="mt-3 text-xl font-bold text-foreground">Make this page stronger</h2>
+                <p className="mt-2 text-sm leading-6 text-muted">
                   Artists, venues, and promoters can submit shows, claim imported listings, and help keep this regional calendar accurate.
                 </p>
                 <div className="mt-4 flex flex-col gap-2">
-                  <Link href="/eventSubmission" className="rounded-xl bg-gold px-4 py-3 text-center text-sm font-black text-night transition hover:bg-sun-gold">
+                  <Link href="/eventSubmission" className="rounded-xl bg-accent px-4 py-3 text-center text-sm font-black text-accent-contrast transition hover:bg-accent">
                     Submit events
                   </Link>
-                  <Link href="/for-venues" className="rounded-xl border border-emerald-300/60 px-4 py-3 text-center text-sm font-bold text-emerald-100 transition hover:bg-emerald-500/15">
+                  <Link href="/for-venues" className="rounded-xl border border-accent/40 px-4 py-3 text-center text-sm font-bold text-link transition hover:bg-accent/10">
                     Claim a venue
                   </Link>
                 </div>

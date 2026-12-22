@@ -87,35 +87,35 @@ const ThisWeekGuide = ({ initialRegion = REGION_ALL }: ThisWeekGuideProps) => {
         `}</style>
       </Head>
 
-      <div className="min-h-screen bg-[#050806] px-4 py-8 text-ivory sm:px-6 sm:py-12">
+      <div className="min-h-screen bg-[#050806] px-4 py-8 text-foreground sm:px-6 sm:py-12">
         <main className="mx-auto max-w-6xl space-y-8">
-          <header className="overflow-hidden rounded-3xl border border-gold/40 bg-gradient-to-br from-pine via-slate-950 to-black p-6 shadow-2xl shadow-black/40 sm:p-8">
-            <p className="text-xs font-black uppercase tracking-[0.35em] text-alpine">This week</p>
+          <header className="overflow-hidden rounded-3xl border border-accent/40 bg-gradient-to-br from-subtle via-surface to-surface p-6 shadow-2xl shadow-black/5 sm:p-8">
+            <p className="text-xs font-black uppercase tracking-[0.35em] text-link">This week</p>
             <div className="mt-4 grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
               <div>
-                <h1 className="agg-display text-4xl font-semibold leading-tight text-sun-gold sm:text-6xl">
+                <h1 className="agg-display text-4xl font-semibold leading-tight text-accent sm:text-6xl">
                   This Week in Live Music
                 </h1>
-                <p className="mt-4 max-w-2xl text-base leading-7 text-mist">
+                <p className="mt-4 max-w-2xl text-base leading-7 text-foreground">
                   {weekStart.format('MMM D')} - {weekEnd.format('MMM D')} • {titleRegion}. Find shows, share the weekly guide, and claim listings that need better details.
                 </p>
               </div>
-              <div className="flex flex-col gap-3 rounded-2xl border border-slate-800 bg-black/35 p-4">
-                <Link href="/" className="rounded-xl bg-gold px-4 py-3 text-center text-sm font-black uppercase tracking-wider text-night transition hover:bg-sun-gold">
+              <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
+                <Link href="/" className="rounded-xl bg-accent px-4 py-3 text-center text-sm font-black uppercase tracking-wider text-accent-contrast transition hover:bg-accent">
                   Open full calendar
                 </Link>
-                <Link href="/eventSubmission" className="rounded-xl border border-emerald-300/60 px-4 py-3 text-center text-sm font-bold text-emerald-100 transition hover:bg-emerald-500/15">
+                <Link href="/eventSubmission" className="rounded-xl border border-accent/40 px-4 py-3 text-center text-sm font-bold text-link transition hover:bg-accent/10">
                   Submit a show
                 </Link>
-                <Link href="/weekly-poster" className="rounded-xl border border-copper/70 px-4 py-3 text-center text-sm font-bold text-mist transition hover:bg-copper/15">
+                <Link href="/weekly-poster" className="rounded-xl border border-copper/70 px-4 py-3 text-center text-sm font-bold text-foreground transition hover:bg-copper/15">
                   View poster pages
                 </Link>
               </div>
             </div>
           </header>
 
-          <section className="rounded-3xl border border-slate-800 bg-slate-950/75 p-4 sm:p-5">
-            <p className="mb-3 text-xs font-black uppercase tracking-[0.25em] text-slate-400">Filter by region</p>
+          <section className="rounded-3xl border border-line bg-surface p-4 sm:p-5">
+            <p className="mb-3 text-xs font-black uppercase tracking-[0.25em] text-muted">Filter by region</p>
             <div className="flex gap-2 overflow-x-auto pb-1">
               {REGION_FILTER_OPTIONS.map((option) => {
                 const active = option.slug === region;
@@ -126,7 +126,7 @@ const ThisWeekGuide = ({ initialRegion = REGION_ALL }: ThisWeekGuideProps) => {
                     onClick={() => setRegion(option.slug)}
                     className={`whitespace-nowrap rounded-full border px-4 py-2 text-sm font-bold transition ${
                       active
-                        ? 'border-gold bg-gold text-night'
+                        ? 'border-accent bg-accent text-accent-contrast'
                         : 'border-slate-700 bg-slate-900/70 text-slate-200 hover:border-emerald-300'
                     }`}
                   >
@@ -138,7 +138,7 @@ const ThisWeekGuide = ({ initialRegion = REGION_ALL }: ThisWeekGuideProps) => {
           </section>
 
           {statusMessage && (
-            <p className="rounded-2xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+            <p className="rounded-2xl border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-danger">
               {statusMessage}
             </p>
           )}
@@ -146,26 +146,26 @@ const ThisWeekGuide = ({ initialRegion = REGION_ALL }: ThisWeekGuideProps) => {
           <section className="grid gap-6 lg:grid-cols-[1fr_360px]">
             <div className="space-y-6">
               {topPicks.length > 0 && (
-                <section className="rounded-3xl border border-gold/30 bg-gold/10 p-5 sm:p-6">
-                  <p className="text-xs font-black uppercase tracking-[0.25em] text-sun-gold">Top picks</p>
+                <section className="rounded-3xl border border-accent/40 bg-accent/10 p-5 sm:p-6">
+                  <p className="text-xs font-black uppercase tracking-[0.25em] text-accent">Top picks</p>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     {topPicks.map((event) => (
-                      <Link key={event.id} href={`/eventRouter/${event.slug}`} className="rounded-2xl border border-gold/20 bg-black/30 p-4 transition hover:border-gold">
-                        <p className="font-bold text-ivory">{event.title}</p>
-                        <p className="mt-1 text-sm text-mist">{formatWeeklyEventLine(event)}</p>
+                      <Link key={event.id} href={`/eventRouter/${event.slug}`} className="rounded-2xl border border-accent/40 bg-surface p-4 transition hover:border-accent">
+                        <p className="font-bold text-foreground">{event.title}</p>
+                        <p className="mt-1 text-sm text-foreground">{formatWeeklyEventLine(event)}</p>
                       </Link>
                     ))}
                   </div>
                 </section>
               )}
 
-              <section className="rounded-3xl border border-slate-800 bg-slate-950/75 p-5 sm:p-6">
+              <section className="rounded-3xl border border-line bg-surface p-5 sm:p-6">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                   <div>
-                    <p className="text-xs font-black uppercase tracking-[0.25em] text-alpine">Full weekly guide</p>
-                    <h2 className="mt-2 text-2xl font-bold text-white">{weeklyEvents.length} shows this week</h2>
+                    <p className="text-xs font-black uppercase tracking-[0.25em] text-link">Full weekly guide</p>
+                    <h2 className="mt-2 text-2xl font-bold text-foreground">{weeklyEvents.length} shows this week</h2>
                   </div>
-                  <Link href="/for-artists" className="text-sm font-bold text-emerald-300 hover:text-emerald-200">
+                  <Link href="/for-artists" className="text-sm font-bold text-link hover:text-link">
                     Artists: claim and improve listings →
                   </Link>
                 </div>
@@ -174,13 +174,13 @@ const ThisWeekGuide = ({ initialRegion = REGION_ALL }: ThisWeekGuideProps) => {
                     <Link
                       key={event.id}
                       href={`/eventRouter/${event.slug}`}
-                      className="block py-4 transition hover:bg-slate-900/40 sm:px-3"
+                      className="block py-4 transition hover:bg-subtle sm:px-3"
                     >
-                      <p className="font-semibold text-white">{event.title}</p>
-                      <p className="mt-1 text-sm text-slate-400">{formatWeeklyEventLine(event)}</p>
+                      <p className="font-semibold text-foreground">{event.title}</p>
+                      <p className="mt-1 text-sm text-muted">{formatWeeklyEventLine(event)}</p>
                     </Link>
                   )) : (
-                    <p className="py-8 text-sm text-slate-400">
+                    <p className="py-8 text-sm text-muted">
                       No approved events found for this week in {titleRegion}. Try All Front Range or submit a show.
                     </p>
                   )}
@@ -189,29 +189,29 @@ const ThisWeekGuide = ({ initialRegion = REGION_ALL }: ThisWeekGuideProps) => {
             </div>
 
             <aside className="space-y-6">
-              <section className="rounded-3xl border border-amber-500/30 bg-black/50 p-3 sm:p-4">
-                <p className="mb-3 px-1 text-xs font-black uppercase tracking-[0.25em] text-amber-300">Share poster</p>
+              <section className="rounded-3xl border border-warning/50 bg-surface p-3 sm:p-4">
+                <p className="mb-3 px-1 text-xs font-black uppercase tracking-[0.25em] text-warning">Share poster</p>
                 <div className="this-week-poster overflow-hidden rounded-2xl">
                   {posterSvgs.map((posterSvg, index) => (
                     <div key={index} dangerouslySetInnerHTML={{ __html: posterSvg }} />
                   ))}
                 </div>
-                <Link href="/weekly-poster" className="mt-4 block rounded-xl border border-amber-300/60 px-4 py-3 text-center text-sm font-bold text-amber-100 transition hover:bg-amber-500/15">
+                <Link href="/weekly-poster" className="mt-4 block rounded-xl border border-warning/50 px-4 py-3 text-center text-sm font-bold text-warning transition hover:bg-warning/10">
                   Open printable poster pages
                 </Link>
               </section>
 
-              <section className="rounded-3xl border border-emerald-500/25 bg-emerald-500/10 p-5">
-                <p className="text-xs font-black uppercase tracking-[0.25em] text-emerald-300">Make it better</p>
-                <h2 className="mt-2 text-xl font-bold text-white">See a listing you own?</h2>
-                <p className="mt-2 text-sm leading-6 text-emerald-50/80">
+              <section className="rounded-3xl border border-accent/40 bg-accent/10 p-5">
+                <p className="text-xs font-black uppercase tracking-[0.25em] text-link">Make it better</p>
+                <h2 className="mt-2 text-xl font-bold text-foreground">See a listing you own?</h2>
+                <p className="mt-2 text-sm leading-6 text-link">
                   Claim it to add the right poster, links, lineup, and details so fans get the best version of the show.
                 </p>
                 <div className="mt-4 flex flex-col gap-2">
-                  <Link href="/for-artists" className="rounded-xl bg-emerald-400 px-4 py-3 text-center text-sm font-black text-night transition hover:bg-emerald-300">
+                  <Link href="/for-artists" className="rounded-xl bg-accent px-4 py-3 text-center text-sm font-black text-accent-contrast transition hover:bg-accent">
                     For artists
                   </Link>
-                  <Link href="/for-venues" className="rounded-xl border border-emerald-300/60 px-4 py-3 text-center text-sm font-bold text-emerald-100 transition hover:bg-emerald-500/15">
+                  <Link href="/for-venues" className="rounded-xl border border-accent/40 px-4 py-3 text-center text-sm font-bold text-link transition hover:bg-accent/10">
                     For venues
                   </Link>
                 </div>

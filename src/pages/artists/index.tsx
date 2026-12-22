@@ -131,48 +131,48 @@ export default function ArtistDirectoryPage({
 
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
+    <div className="min-h-screen bg-canvas text-foreground">
       <Head>
         <title>Pro Directory – Alpine Groove Guide</title>
         <meta name="description" content="Browse Alpine Pro pages for artists, venues, and promoters across Colorado" />
       </Head>
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 sm:py-10">
-        <div className="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 p-6 text-center shadow-2xl ring-1 ring-slate-800">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-emerald-300">Community Directory</p>
-          <h1 className="mt-2 text-3xl font-semibold text-slate-50 sm:text-4xl">Browse the Colorado music community</h1>
-          <p className="mt-2 text-sm text-slate-400 sm:text-base">
+        <div className="rounded-3xl bg-gradient-to-br from-subtle via-surface to-subtle p-6 text-center shadow-2xl ring-1 ring-line">
+          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-link">Community Directory</p>
+          <h1 className="mt-2 text-3xl font-semibold text-foreground sm:text-4xl">Browse the Colorado music community</h1>
+          <p className="mt-2 text-sm text-muted sm:text-base">
             Find artists, venues, and music organizations across Colorado’s Front Range.
             {selectedRegion !== REGION_ALL ? ` Currently showing ${getRegionLabel(selectedRegion)}.` : ''}
           </p>
           {canCreateArtistPage ? (
             <div className="mt-4 flex flex-wrap justify-center gap-3">
               <Link href="/artist-signup">
-                <button className="rounded-full border border-emerald-400/50 bg-emerald-500/10 px-5 py-2 text-sm font-semibold text-emerald-200 transition hover:border-emerald-300 hover:bg-emerald-500/20">
+                <button className="rounded-full border border-accent/40 bg-accent/10 px-5 py-2 text-sm font-semibold text-link transition hover:border-accent hover:bg-accent/10">
                   {communityAccessActive ? 'Create a free artist page →' : 'Create an artist page →'}
                 </button>
               </Link>
               <Link href="/venue-signup">
-                <button className="rounded-full border border-amber-400/50 bg-amber-500/10 px-5 py-2 text-sm font-semibold text-amber-100 transition hover:border-amber-300 hover:bg-amber-500/20">
+                <button className="rounded-full border border-warning/50 bg-warning/10 px-5 py-2 text-sm font-semibold text-warning transition hover:border-warning/50 hover:bg-warning/10">
                   Create a venue page →
                 </button>
               </Link>
             </div>
           ) : (
             <Link href="/upgrade">
-              <button className="mt-4 rounded-full border border-emerald-400/50 bg-emerald-500/10 px-5 py-2 text-sm font-semibold text-emerald-200 transition hover:border-emerald-300 hover:bg-emerald-500/20">
+              <button className="mt-4 rounded-full border border-accent/40 bg-accent/10 px-5 py-2 text-sm font-semibold text-link transition hover:border-accent hover:bg-accent/10">
                 Put your artist, venue, or series on Alpine Pro →
               </button>
             </Link>
           )}
           {communityAccessActive && (
-            <p className="mt-3 text-xs font-semibold uppercase tracking-[0.24em] text-emerald-300">
+            <p className="mt-3 text-xs font-semibold uppercase tracking-[0.24em] text-link">
               {COMMUNITY_ARTIST_ACCESS_LABEL}
             </p>
           )}
         </div>
 
-        <div className="mt-6 rounded-3xl border border-slate-800 bg-slate-900/60 p-3">
-          <p className="px-2 pb-2 text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Show me</p>
+        <div className="mt-6 rounded-3xl border border-line bg-subtle p-3">
+          <p className="px-2 pb-2 text-xs font-semibold uppercase tracking-[0.24em] text-muted">Show me</p>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {profileTypeFilters.map((filter) => {
               const active = profileTypeFilter === filter.value;
@@ -189,7 +189,7 @@ export default function ArtistDirectoryPage({
                   }`}
                 >
                   <span className="block text-sm font-semibold">{filter.label}</span>
-                  <span className="mt-1 block text-xs leading-5 text-slate-500">{filter.description}</span>
+                  <span className="mt-1 block text-xs leading-5 text-muted">{filter.description}</span>
                 </button>
               );
             })}
@@ -201,7 +201,7 @@ export default function ArtistDirectoryPage({
             aria-label="Filter directory by region"
             value={selectedRegion}
             onChange={(event) => updateFilters(normalizeRegionFilter(event.target.value), profileTypeFilter)}
-            className="w-full rounded-full border border-slate-700 bg-slate-900 px-4 py-2 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none sm:max-w-56"
+            className="w-full rounded-full border border-line bg-subtle px-4 py-2 text-sm text-foreground focus:border-accent focus:outline-none sm:max-w-56"
           >
             {REGION_FILTER_OPTIONS.map((region) => (
               <option key={region.slug} value={region.slug}>
@@ -210,26 +210,26 @@ export default function ArtistDirectoryPage({
             ))}
           </select>
           <div className="relative w-full sm:max-w-md">
-            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">🔍</span>
+            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted">🔍</span>
             <input
               type="text"
               placeholder="Search by name, type, genre, city, or region"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-full border border-slate-700 bg-slate-900 py-2 pl-9 pr-4 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+              className="w-full rounded-full border border-line bg-subtle py-2 pl-9 pr-4 text-sm text-foreground placeholder:text-muted focus:border-accent focus:outline-none"
             />
           </div>
         </div>
 
         {loading ? (
-          <p className="mt-6 text-slate-400">Loading artists...</p>
+          <p className="mt-6 text-muted">Loading artists...</p>
         ) : filteredArtists.length === 0 ? (
-          <div className="mt-6 rounded-3xl border border-slate-800 bg-slate-900/80 p-6 text-center">
-            <p className="text-sm text-slate-300">
+          <div className="mt-6 rounded-3xl border border-line bg-subtle p-6 text-center">
+            <p className="text-sm text-foreground">
               No Pro pages yet. Be the first to create a profile for your artist, venue, or promoter series.
             </p>
             <Link href="/artist-signup">
-              <button className="mt-4 rounded-full border border-emerald-400/50 bg-emerald-500/10 px-5 py-2 text-sm font-semibold text-emerald-200 transition hover:border-emerald-300 hover:bg-emerald-500/20">
+              <button className="mt-4 rounded-full border border-accent/40 bg-accent/10 px-5 py-2 text-sm font-semibold text-link transition hover:border-accent hover:bg-accent/10">
                 Create Your Pro Page
               </button>
             </Link>
@@ -263,7 +263,7 @@ export default function ArtistDirectoryPage({
               }`;
               const cardContent = (
                 <>
-                  <div className="relative h-16 w-16 flex-shrink-0 rounded-2xl border border-slate-700/80 bg-slate-800/80 sm:h-20 sm:w-20">
+                  <div className="relative h-16 w-16 flex-shrink-0 rounded-2xl border border-line bg-subtle sm:h-20 sm:w-20">
                     {hasImage ? (
                       <ProfileImage
                         src={imageSrc}
@@ -274,56 +274,56 @@ export default function ArtistDirectoryPage({
                         sizes="80px"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 text-sm font-semibold text-slate-200">
+                      <div className="flex h-full w-full items-center justify-center rounded-2xl bg-gradient-to-br from-subtle to-subtle text-sm font-semibold text-foreground">
                         {initials}
                       </div>
                     )}
                     {isLocked && (
-                      <span className="absolute left-1 top-1 rounded-full border border-amber-400/50 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-100 shadow-sm">
+                      <span className="absolute left-1 top-1 rounded-full border border-warning/50 bg-warning/10 px-2 py-0.5 text-[10px] font-semibold text-warning shadow-sm">
                         🔒 Profile locked
                       </span>
                     )}
                   </div>
                   <div className="flex flex-1 flex-col">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className={`text-base font-semibold sm:text-lg ${isLocked ? 'text-slate-200' : 'text-slate-50'}`}>
+                      <h2 className={`text-base font-semibold sm:text-lg ${isLocked ? 'text-foreground' : 'text-foreground'}`}>
                         {displayName}
                       </h2>
-                      <span className="rounded-full border border-slate-600 bg-slate-800/70 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-300">
+                      <span className="rounded-full border border-line bg-subtle px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-foreground">
                         {profileLabel}
                       </span>
                       {isShell && (
-                        <span className="rounded-full border border-cyan-400/40 bg-cyan-500/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-cyan-100">
+                        <span className="rounded-full border border-accent/40 bg-subtle px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-link">
                           Unclaimed
                         </span>
                       )}
                       {artist.home_region && (
-                        <span className="rounded-full border border-amber-400/50 bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-100">
+                        <span className="rounded-full border border-warning/50 bg-warning/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-warning">
                           {getRegionLabel(artist.home_region)}
                         </span>
                       )}
                       {accessState === 'pro' && (
-                        <span className="rounded-full border border-emerald-400/60 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
+                        <span className="rounded-full border border-accent/40 bg-accent/10 px-2.5 py-0.5 text-[11px] font-semibold text-link">
                           Alpine Pro
                         </span>
                       )}
                       {accessState === 'trial' && (
-                        <span className="rounded-full border border-blue-400/60 bg-blue-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-blue-100">
+                        <span className="rounded-full border border-accent/40 bg-subtle px-2.5 py-0.5 text-[11px] font-semibold text-link">
                           Trial
                         </span>
                       )}
                     </div>
                     {truncatedBio && (
-                      <p className={`mt-1 text-xs sm:text-sm ${isLocked ? 'text-slate-500' : 'text-slate-400'}`}>{truncatedBio}</p>
+                      <p className={`mt-1 text-xs sm:text-sm ${isLocked ? 'text-muted' : 'text-muted'}`}>{truncatedBio}</p>
                     )}
                     {isShell && (
-                      <p className="mt-2 text-xs leading-5 text-slate-500">
+                      <p className="mt-2 text-xs leading-5 text-muted">
                         This venue is listed from imported community calendars. The public profile will open after the
                         venue is claimed or completed.
                       </p>
                     )}
                     {profileType === 'venue' && (artist.venue_city || artist.venue_state) && (
-                      <p className="mt-1 text-xs text-amber-100/80">
+                      <p className="mt-1 text-xs text-warning">
                         {[artist.venue_city, artist.venue_state].filter(Boolean).join(', ')}
                       </p>
                     )}
@@ -332,7 +332,7 @@ export default function ArtistDirectoryPage({
                         {genresList.map((genre) => (
                           <span
                             key={genre}
-                            className="rounded-full bg-slate-800/80 px-2 py-0.5 text-[11px] text-slate-300"
+                            className="rounded-full bg-subtle px-2 py-0.5 text-[11px] text-foreground"
                           >
                             {genre}
                           </span>
@@ -341,7 +341,7 @@ export default function ArtistDirectoryPage({
                     )}
                     <div className="mt-auto flex flex-wrap items-center gap-3 pt-3">
                       <span
-                        className={`text-xs ${isShell ? 'text-slate-500' : isLocked ? 'text-amber-200' : 'text-emerald-300'} flex items-center gap-1`}
+                        className={`text-xs ${isShell ? 'text-muted' : isLocked ? 'text-warning' : 'text-link'} flex items-center gap-1`}
                       >
                         {isShell ? 'View unclaimed venue →' : isLocked ? '🔒 Profile locked' : 'View profile →'}
                       </span>
