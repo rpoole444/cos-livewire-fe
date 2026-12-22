@@ -68,13 +68,13 @@ const LoginForm: React.FC<LoginFormProps> = ({
   return (
     <div className="space-y-4">
       {errorMessage && (
-        <div className="rounded-lg border border-rose-500/60 bg-rose-950/40 px-3 py-2 text-xs text-rose-100">
+        <div className="rounded-lg border border-danger/50 bg-danger/10 px-3 py-2 text-xs text-danger">
           {errorMessage}
         </div>
       )}
       <form className="space-y-4" onSubmit={handleLogin}>
         <div className="space-y-2">
-          <label htmlFor="email" className="text-xs font-medium uppercase tracking-[0.12em] text-slate-300">
+          <label htmlFor="email" className="text-xs font-medium uppercase tracking-[0.12em] text-foreground">
             Email
           </label>
           <input
@@ -83,14 +83,14 @@ const LoginForm: React.FC<LoginFormProps> = ({
             type="email"
             autoComplete="email"
             required
-            className="w-full rounded-lg border border-slate-700/80 bg-slate-900/70 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/80 focus:outline-none focus:ring-2 focus:ring-emerald-400/70"
+            className="w-full rounded-lg border border-line bg-subtle px-3 py-2.5 text-sm text-foreground placeholder:text-muted focus:border-accent/40 focus:outline-none focus:ring-2 focus:ring-accent/40"
             placeholder="you@email.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
         </div>
         <div className="space-y-2">
-          <label htmlFor="password" className="text-xs font-medium uppercase tracking-[0.12em] text-slate-300">
+          <label htmlFor="password" className="text-xs font-medium uppercase tracking-[0.12em] text-foreground">
             Password
           </label>
           <div className="relative">
@@ -100,7 +100,7 @@ const LoginForm: React.FC<LoginFormProps> = ({
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
               required
-              className="w-full rounded-lg border border-slate-700/80 bg-slate-900/70 px-3 py-2.5 pr-12 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/80 focus:outline-none focus:ring-2 focus:ring-emerald-400/70"
+              className="w-full rounded-lg border border-line bg-subtle px-3 py-2.5 pr-12 text-sm text-foreground placeholder:text-muted focus:border-accent/40 focus:outline-none focus:ring-2 focus:ring-accent/40"
               placeholder="Enter your password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -108,7 +108,7 @@ const LoginForm: React.FC<LoginFormProps> = ({
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-emerald-300 hover:text-emerald-200"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-link hover:text-link"
             >
               {showPassword ? "Hide" : "Show"}
             </button>
@@ -116,44 +116,44 @@ const LoginForm: React.FC<LoginFormProps> = ({
         </div>
         <button
           type="submit"
-          className="inline-flex w-full items-center justify-center rounded-lg bg-emerald-500 px-3 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-500/40 transition hover:-translate-y-[1px] hover:bg-emerald-400 active:translate-y-0"
+          className="inline-flex w-full items-center justify-center rounded-lg bg-accent px-3 py-2.5 text-sm font-semibold text-accent-contrast shadow-lg shadow-emerald-500/40 transition hover:-translate-y-[1px] hover:bg-accent active:translate-y-0"
         >
           Sign in
         </button>
       </form>
       <div className="relative py-1 text-center">
-        <span className="bg-slate-950 px-3 text-[11px] uppercase tracking-[0.18em] text-slate-500">or</span>
-        <div className="absolute left-0 right-0 top-1/2 -z-10 border-t border-slate-800" />
+        <span className="bg-surface px-3 text-[11px] uppercase tracking-[0.18em] text-muted">or</span>
+        <div className="absolute left-0 right-0 top-1/2 -z-10 border-t border-line" />
       </div>
       <button
         type="button"
         onClick={startGoogleLogin}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/70 px-3 py-2.5 text-sm font-semibold text-slate-100 transition hover:border-emerald-400/70 hover:bg-slate-900"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line bg-subtle px-3 py-2.5 text-sm font-semibold text-foreground transition hover:border-accent/40 hover:bg-subtle"
       >
         Continue with Google
       </button>
-      <p className="text-center text-[11px] leading-5 text-slate-500">
+      <p className="text-center text-[11px] leading-5 text-muted">
         Google login only uses your name and email. Calendar access is requested separately if you choose calendar import.
       </p>
       <div className="text-right">
-        <Link href="/forgot-password" className="text-xs text-emerald-400 underline-offset-2 hover:text-emerald-300 hover:underline">
+        <Link href="/forgot-password" className="text-xs text-link underline-offset-2 hover:text-link hover:underline">
           Forgot your password?
         </Link>
       </div>
       {setAuthMode ? (
-        <p className="text-center text-xs text-slate-400">
+        <p className="text-center text-xs text-muted">
           Need an account?{" "}
           <button
             onClick={() => setAuthMode("register")}
-            className="text-emerald-400 underline-offset-2 hover:text-emerald-300 hover:underline"
+            className="text-link underline-offset-2 hover:text-link hover:underline"
           >
             Register
           </button>
         </p>
       ) : (
-        <p className="text-center text-xs text-slate-400">
+        <p className="text-center text-xs text-muted">
           Don&apos;t have an account?{" "}
-          <Link href="/RegisterPage" className="text-emerald-400 underline-offset-2 hover:text-emerald-300 hover:underline">
+          <Link href="/RegisterPage" className="text-link underline-offset-2 hover:text-link hover:underline">
             Create one
           </Link>
         </p>

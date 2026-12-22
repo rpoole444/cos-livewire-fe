@@ -46,45 +46,45 @@ export default function ForArtistsPage() {
           content="Create an artist page, claim gigs, and share your upcoming shows across Colorado's Front Range."
         />
       </Head>
-      <main className="min-h-screen bg-slate-950 text-slate-50">
+      <main className="min-h-screen bg-canvas text-foreground">
         <section className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-20">
           <div className="flex flex-col justify-center">
-            <p className="text-xs font-black uppercase tracking-[0.32em] text-emerald-300">For artists</p>
-            <h1 className="agg-display mt-4 text-4xl font-semibold text-sun-gold sm:text-5xl">
+            <p className="text-xs font-black uppercase tracking-[0.32em] text-link">For artists</p>
+            <h1 className="agg-display mt-4 text-4xl font-semibold text-accent sm:text-5xl">
               Make every gig easier to find, share, and improve.
             </h1>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-foreground sm:text-lg">
               Alpine Groove Guide gives working musicians a public profile, an accurate show schedule, claim tools for imported listings,
               and simple embeds that keep your own website current.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/artist-signup?type=artist"
-                className="inline-flex items-center justify-center rounded-full bg-gold px-6 py-3 text-sm font-black uppercase tracking-wider text-black transition hover:bg-sun-gold"
+                className="inline-flex items-center justify-center rounded-full bg-accent px-6 py-3 text-sm font-black uppercase tracking-wider text-accent-contrast transition hover:bg-accent"
               >
                 Create artist page
               </Link>
               <Link
                 href="/artists"
-                className="inline-flex items-center justify-center rounded-full border border-gold/50 px-6 py-3 text-sm font-black uppercase tracking-wider text-sun-gold transition hover:border-sun-gold hover:text-ivory"
+                className="inline-flex items-center justify-center rounded-full border border-accent/40 px-6 py-3 text-sm font-black uppercase tracking-wider text-accent transition hover:border-accent hover:text-foreground"
               >
                 Browse artists
               </Link>
             </div>
-            <p className="mt-4 text-sm text-slate-400">
+            <p className="mt-4 text-sm text-muted">
               {COMMUNITY_ARTIST_ACCESS_LABEL}. No credit card required to start.
             </p>
           </div>
 
-          <div className="agg-corner-frame border border-gold/40 bg-gradient-to-br from-[#171a12] via-black to-[#11130e] p-6 shadow-2xl shadow-black/40">
-            <div className="rounded-3xl border border-slate-800 bg-slate-950/80 p-6">
-              <p className="text-xs uppercase tracking-[0.28em] text-alpine">Artist workflow</p>
-              <h2 className="mt-2 text-2xl font-semibold text-white">From imported listing to stronger public page</h2>
-              <ol className="mt-6 space-y-4 text-sm text-slate-300">
-                <li><strong className="text-sun-gold">1.</strong> A gig appears from an import, venue, or promoter.</li>
-                <li><strong className="text-sun-gold">2.</strong> You request to claim it with your artist profile.</li>
-                <li><strong className="text-sun-gold">3.</strong> Admin approves the claim.</li>
-                <li><strong className="text-sun-gold">4.</strong> You improve the listing with better photos, copy, links, and details.</li>
+          <div className="agg-corner-frame border border-accent/40 bg-gradient-to-br from-[#171a12] via-surface to-[#11130e] p-6 shadow-2xl shadow-black/5">
+            <div className="rounded-3xl border border-line bg-surface p-6">
+              <p className="text-xs uppercase tracking-[0.28em] text-link">Artist workflow</p>
+              <h2 className="mt-2 text-2xl font-semibold text-foreground">From imported listing to stronger public page</h2>
+              <ol className="mt-6 space-y-4 text-sm text-foreground">
+                <li><strong className="text-accent">1.</strong> A gig appears from an import, venue, or promoter.</li>
+                <li><strong className="text-accent">2.</strong> You request to claim it with your artist profile.</li>
+                <li><strong className="text-accent">3.</strong> Admin approves the claim.</li>
+                <li><strong className="text-accent">4.</strong> You improve the listing with better photos, copy, links, and details.</li>
               </ol>
             </div>
           </div>
@@ -93,10 +93,10 @@ export default function ForArtistsPage() {
         <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {artistTools.map(({ title, description, icon: Icon }) => (
-              <article key={title} className="rounded-3xl border border-slate-800 bg-slate-900/70 p-6">
-                <Icon className="h-6 w-6 text-emerald-300" />
-                <h2 className="mt-4 text-xl font-semibold text-white">{title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">{description}</p>
+              <article key={title} className="rounded-3xl border border-line bg-subtle p-6">
+                <Icon className="h-6 w-6 text-link" />
+                <h2 className="mt-4 text-xl font-semibold text-foreground">{title}</h2>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p>
               </article>
             ))}
           </div>

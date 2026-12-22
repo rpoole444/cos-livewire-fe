@@ -66,7 +66,7 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
   }, [event.ticket_price]);
 
   const infoPill = (label: string) => (
-    <span className="rounded-full border border-slate-700/70 px-2.5 py-0.5 text-[11px] uppercase tracking-[0.16em] text-slate-300">
+    <span className="rounded-full border border-line px-2.5 py-0.5 text-[11px] uppercase tracking-[0.16em] text-foreground">
       {label}
     </span>
   );
@@ -75,7 +75,7 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
     <div
       onClick={() => handleCardClick?.(event.id)}
       className={`rounded-3xl border border-slate-800/80 bg-slate-950/70 p-6 shadow-xl shadow-black/40 transition duration-300 sm:p-8 ${
-        handleCardClick ? "cursor-pointer hover:border-emerald-400/70 hover:-translate-y-0.5" : ""
+        handleCardClick ? "cursor-pointer hover:border-accent/40 hover:-translate-y-0.5" : ""
       }`}
     >
       <div className="flex flex-col gap-6 sm:flex-row">
@@ -83,10 +83,10 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
           posterUrl={event.display_image_url || event.poster}
           title={event.title}
           variant="detail"
-          className="w-full sm:w-60 max-w-lg flex-shrink-0 bg-slate-900"
+          className="w-full sm:w-60 max-w-lg flex-shrink-0 bg-subtle"
         />
 
-        <div className="flex-1 space-y-3 text-sm text-slate-300">
+        <div className="flex-1 space-y-3 text-sm text-foreground">
           <div className="flex flex-wrap items-center gap-2">
             {event.genre ? infoPill(event.genre) : null}
             {event.region ? infoPill(getRegionLabel(event.region)) : null}
@@ -94,32 +94,32 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
             {event.age_restriction ? infoPill(event.age_restriction) : null}
           </div>
           <EventTrustLabels labels={trustLabels} />
-          <h2 className="text-2xl font-semibold text-slate-50 sm:text-3xl">{event.title}</h2>
-          <p className="text-sm font-semibold text-emerald-300">
+          <h2 className="text-2xl font-semibold text-foreground sm:text-3xl">{event.title}</h2>
+          <p className="text-sm font-semibold text-link">
             {formatDate(event.date)}
             {event.start_time ? ` • ${formatTime(event.start_time)}` : ""}
           </p>
           {event.end_time && (
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-muted">
               Ends at {formatTime(event.end_time)}
             </p>
           )}
           {event.venue_name && (
-            <p className="text-sm text-slate-200">
-              <span className="text-slate-400">Venue:</span> {event.venue_name}
+            <p className="text-sm text-foreground">
+              <span className="text-muted">Venue:</span> {event.venue_name}
             </p>
           )}
           {locationDisplay && (
-            <p className="text-sm text-slate-400">{locationDisplay}</p>
+            <p className="text-sm text-muted">{locationDisplay}</p>
           )}
           {formattedPrice && (
-            <p className="text-sm text-slate-200">
-              <span className="text-slate-400">Price:</span> {formattedPrice}
+            <p className="text-sm text-foreground">
+              <span className="text-muted">Price:</span> {formattedPrice}
             </p>
           )}
 
           {event.description && (
-            <div className="text-sm leading-relaxed text-slate-300">
+            <div className="text-sm leading-relaxed text-foreground">
               {descriptionTooLong && !showFullDescription
                 ? `${event.description.slice(0, 200)}…`
                 : event.description}
@@ -129,7 +129,7 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
                     e.stopPropagation();
                     toggleDescription();
                   }}
-                  className="ml-2 text-xs font-semibold text-emerald-300 underline-offset-4 hover:text-emerald-200"
+                  className="ml-2 text-xs font-semibold text-link underline-offset-4 hover:text-link"
                 >
                   {showFullDescription ? "See less" : "See more"}
                 </button>
@@ -138,11 +138,11 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
           )}
 
           <div className="flex flex-wrap gap-2 pt-2 text-xs">
-            {event.website && (
+            {event.website && event.website !== event.website_link && (
               <Link
                 href={event.website}
                 target="_blank"
-                className="inline-flex items-center rounded-full border border-slate-700 px-3 py-1 text-slate-100 hover:border-emerald-300 hover:text-emerald-200"
+                className="inline-flex items-center rounded-full border border-line px-3 py-1 text-foreground hover:border-accent hover:text-link"
               >
                 Venue website →
               </Link>
@@ -151,7 +151,7 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
               <Link
                 href={event.website_link}
                 target="_blank"
-                className="inline-flex items-center rounded-full border border-slate-700 px-3 py-1 text-slate-100 hover:border-emerald-300 hover:text-emerald-200"
+                className="inline-flex items-center rounded-full border border-line px-3 py-1 text-foreground hover:border-accent hover:text-link"
               >
                 Tickets / RSVP →
               </Link>
@@ -166,7 +166,7 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
                     e.stopPropagation();
                     handleEdit(event.id);
                   }}
-                  className="inline-flex items-center gap-2 rounded-lg border border-emerald-400/60 px-4 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/10"
+                  className="inline-flex items-center gap-2 rounded-lg border border-accent/40 px-4 py-2 text-xs font-semibold text-link hover:bg-accent/10"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                   Edit event
@@ -180,7 +180,7 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
                     handleDelete(event.id);
                   }
                 }}
-                className="inline-flex items-center gap-2 rounded-lg border border-rose-500/60 px-4 py-2 text-xs font-semibold text-rose-100 hover:bg-rose-500/10"
+                className="inline-flex items-center gap-2 rounded-lg border border-danger/50 px-4 py-2 text-xs font-semibold text-danger hover:bg-danger/10"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 Delete event

@@ -6,11 +6,11 @@ type EventTrustLabelsProps = {
 };
 
 const toneClasses: Record<EventTrustTone, string> = {
-  emerald: "border-emerald-400/60 bg-emerald-500/15 text-emerald-100",
-  gold: "border-gold/60 bg-gold/15 text-sun-gold",
-  copper: "border-copper/60 bg-copper/15 text-mist",
-  blue: "border-sky-400/60 bg-sky-500/15 text-sky-100",
-  slate: "border-slate-500/60 bg-slate-700/30 text-slate-100",
+  emerald: "border-accent/40 bg-accent/10 text-link",
+  gold: "border-accent/40 bg-accent/10 text-accent",
+  copper: "border-copper/60 bg-copper/15 text-foreground",
+  blue: "border-accent/40 bg-subtle text-link",
+  slate: "border-line bg-subtle text-foreground",
 };
 
 const EventTrustLabels = ({ labels, compact = false }: EventTrustLabelsProps) => {

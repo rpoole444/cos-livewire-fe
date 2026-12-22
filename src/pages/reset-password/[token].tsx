@@ -64,26 +64,26 @@ const ResetPassword: React.FC = () => {
       <Head>
         <title>Reset Password – Alpine Groove Guide</title>
       </Head>
-      <div className="relative min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 px-4 py-12">
+      <div className="relative min-h-screen bg-canvas px-4 py-12">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top,_rgba(16,185,129,0.18),_transparent_60%)]" />
         <div className="mx-auto flex min-h-screen max-w-5xl items-center justify-center px-4">
           <div className="w-full max-w-md space-y-6">
             <div className="space-y-2 text-center">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-emerald-400">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-link">
                 Alpine Groove Guide
               </p>
-              <h1 className="text-2xl font-semibold tracking-tight text-slate-50">Choose a new password</h1>
-              <p className="text-sm text-slate-400">
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">Choose a new password</h1>
+              <p className="text-sm text-muted">
                 Use the same email that received the reset link. Your new password must be at least 8 characters.
               </p>
             </div>
 
             <form
               onSubmit={handleSubmit}
-              className="space-y-4 rounded-2xl border border-slate-800/80 bg-slate-900/70 p-6 shadow-xl shadow-black/40 backdrop-blur-sm sm:p-8"
+              className="space-y-4 rounded-2xl border border-line bg-subtle p-6 shadow-xl shadow-black/5 backdrop-blur-sm sm:p-8"
             >
               <div className="space-y-2">
-                <label htmlFor="email" className="text-xs font-medium uppercase tracking-[0.12em] text-slate-300">
+                <label htmlFor="email" className="text-xs font-medium uppercase tracking-[0.12em] text-foreground">
                   Account email
                 </label>
                 <input
@@ -93,12 +93,12 @@ const ResetPassword: React.FC = () => {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700/80 bg-slate-900/70 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/80 focus:outline-none focus:ring-2 focus:ring-emerald-400/70"
+                  className="w-full rounded-lg border border-line bg-subtle px-3 py-2.5 text-sm text-foreground placeholder:text-muted focus:border-accent/40 focus:outline-none focus:ring-2 focus:ring-accent/40"
                   placeholder="you@email.com"
                 />
               </div>
               <div className="space-y-2">
-                <label htmlFor="password" className="text-xs font-medium uppercase tracking-[0.12em] text-slate-300">
+                <label htmlFor="password" className="text-xs font-medium uppercase tracking-[0.12em] text-foreground">
                   New password
                 </label>
                 <input
@@ -108,32 +108,32 @@ const ResetPassword: React.FC = () => {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700/80 bg-slate-900/70 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/80 focus:outline-none focus:ring-2 focus:ring-emerald-400/70"
+                  className="w-full rounded-lg border border-line bg-subtle px-3 py-2.5 text-sm text-foreground placeholder:text-muted focus:border-accent/40 focus:outline-none focus:ring-2 focus:ring-accent/40"
                   placeholder="At least 8 characters"
                 />
               </div>
               {statusMessage && (
-                <div role="status" className="rounded-lg border border-emerald-500/60 bg-emerald-950/40 px-4 py-3 text-sm text-emerald-100">
+                <div role="status" className="rounded-lg border border-accent/40 bg-subtle px-4 py-3 text-sm text-link">
                   {statusMessage}
                 </div>
               )}
               {errorMessage && (
-                <div role="alert" className="rounded-lg border border-rose-500/60 bg-rose-950/40 px-4 py-3 text-sm text-rose-100">
+                <div role="alert" className="rounded-lg border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-danger">
                   {errorMessage}
                 </div>
               )}
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex w-full items-center justify-center rounded-lg bg-emerald-500 px-3 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-500/30 transition hover:-translate-y-[1px] hover:bg-emerald-400 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70"
+                className="inline-flex w-full items-center justify-center rounded-lg bg-accent px-3 py-2.5 text-sm font-semibold text-accent-contrast shadow-lg shadow-emerald-500/30 transition hover:-translate-y-[1px] hover:bg-accent active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {isSubmitting ? 'Resetting...' : 'Reset password'}
               </button>
             </form>
 
-            <p className="text-center text-xs text-slate-400">
+            <p className="text-center text-xs text-muted">
               Need a fresh link?{' '}
-              <Link href="/forgot-password" className="text-emerald-400 underline-offset-2 hover:text-emerald-300 hover:underline">
+              <Link href="/forgot-password" className="text-link underline-offset-2 hover:text-link hover:underline">
                 Request another reset email
               </Link>
             </p>

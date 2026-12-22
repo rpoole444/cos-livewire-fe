@@ -69,33 +69,33 @@ const About = () => {
       <Head>
         <title>About – Alpine Groove Guide</title>
       </Head>
-    <div className="bg-slate-950 text-slate-50">
+    <div className="bg-surface text-foreground">
       <main className="mx-auto flex max-w-4xl flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8">
-        <section className="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 p-8 text-center shadow-2xl ring-1 ring-slate-800">
+        <section className="rounded-3xl bg-gradient-to-br from-subtle via-surface to-subtle p-8 text-center shadow-2xl ring-1 ring-line">
           <h1 className="text-4xl font-bold sm:text-5xl">About Alpine Groove Guide</h1>
-          <p className="mt-4 text-sm text-slate-300 sm:text-base">
+          <p className="mt-4 text-sm text-foreground sm:text-base">
             Alpine Groove Guide is a community-powered calendar and artist platform dedicated to live music across the
             Colorado Front Range.
           </p>
           <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
             <Link
               href="/eventSubmission"
-              className="rounded-full bg-emerald-500 px-6 py-2 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
+              className="rounded-full bg-accent px-6 py-2 text-sm font-semibold text-accent-contrast transition hover:bg-accent"
             >
               Submit your first show
             </Link>
             <Link
               href={ctaHref}
-              className="rounded-full border border-slate-800 px-6 py-2 text-sm font-semibold text-slate-200 transition hover:border-emerald-300 hover:text-white"
+              className="rounded-full border border-line px-6 py-2 text-sm font-semibold text-foreground transition hover:border-accent hover:text-foreground"
             >
               {ctaLabel}
             </Link>
           </div>
         </section>
 
-        <section className="space-y-6 text-slate-200 max-w-3xl mx-auto">
+        <section className="space-y-6 text-foreground max-w-3xl mx-auto">
           <div className="space-y-4">
-            <p className="text-emerald-300 font-semibold">About Reid Poole</p>
+            <p className="text-link font-semibold">About Reid Poole</p>
             <p>
               I’m a musician, educator, and full-stack engineer who believes a city’s strength is reflected in its arts community. After spending a decade immersed in the New Orleans music scene — performing nightly, leading bands, and teaching the next generation — I returned to Colorado determined to help the Front Range grow a more connected, supported, and sustainable arts ecosystem.
             </p>
@@ -114,7 +114,7 @@ const About = () => {
           </div>
         </section>
 
-        <section className="flex flex-col items-center gap-6 rounded-3xl border border-slate-800 bg-slate-900/80 p-6 sm:flex-row sm:items-center sm:gap-8">
+        <section className="flex flex-col items-center gap-6 rounded-3xl border border-line bg-subtle p-6 sm:flex-row sm:items-center sm:gap-8">
           <Image
             src="/reid_poole.jpeg"
             alt="Reid Poole"
@@ -123,9 +123,9 @@ const About = () => {
             className="h-40 w-40 rounded-2xl object-cover shadow-2xl ring-1 ring-slate-700"
           />
           <div>
-            <h2 className="text-2xl font-semibold text-white">Reid Poole</h2>
-            <p className="text-slate-400">Musician • Bandleader • Software Engineer</p>
-            <p className="mt-1 text-sm text-slate-500">Founder, Alpine Groove Guide</p>
+            <h2 className="text-2xl font-semibold text-foreground">Reid Poole</h2>
+            <p className="text-muted">Musician • Bandleader • Software Engineer</p>
+            <p className="mt-1 text-sm text-muted">Founder, Alpine Groove Guide</p>
           </div>
         </section>
 
@@ -135,39 +135,39 @@ const About = () => {
           className="shadow-2xl"
         />
 
-        <section className="rounded-3xl border border-slate-800 bg-slate-900/70 p-6 shadow-lg">
-          <h3 className="text-2xl font-semibold text-white">🎶 Get Involved</h3>
-          <p className="mt-2 text-sm text-slate-300">
+        <section className="rounded-3xl border border-line bg-subtle p-6 shadow-lg">
+          <h3 className="text-2xl font-semibold text-foreground">🎶 Get Involved</h3>
+          <p className="mt-2 text-sm text-foreground">
             Promote events, build a Pro page for your artist, venue, or series, or drop me a note if you have ideas to grow the scene.
           </p>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-            <Link href="/RegisterPage" className="rounded-full bg-indigo-500 px-5 py-2 text-center text-sm font-semibold text-white transition hover:bg-indigo-400">
+            <Link href="/RegisterPage" className="rounded-full bg-indigo-500 px-5 py-2 text-center text-sm font-semibold text-foreground transition hover:bg-indigo-400">
               Create an account
             </Link>
-            <Link href="/eventSubmission" className="rounded-full bg-emerald-500 px-5 py-2 text-center text-sm font-semibold text-slate-950 transition hover:bg-emerald-400">
+            <Link href="/eventSubmission" className="rounded-full bg-accent px-5 py-2 text-center text-sm font-semibold text-accent-contrast transition hover:bg-accent">
               Submit an event
             </Link>
             <a
               href="mailto:poole.reid@gmail.com"
               target="_blank"
               rel="noreferrer"
-              className="rounded-full border border-slate-700 px-5 py-2 text-center text-sm font-semibold text-slate-200 transition hover:border-emerald-300 hover:text-white"
+              className="rounded-full border border-line px-5 py-2 text-center text-sm font-semibold text-foreground transition hover:border-accent hover:text-foreground"
             >
               Contact me
             </a>
           </div>
         </section>
 
-        <section className="border-t border-slate-800 pt-6 text-sm text-slate-400">
+        <section className="border-t border-line pt-6 text-sm text-muted">
           <p>Follow Alpine Groove Guide:</p>
           <div className="mt-2 flex gap-4">
-            <a href="https://www.instagram.com/reid_poole_music/" target="_blank" rel="noreferrer" className="hover:text-slate-100">
+            <a href="https://www.instagram.com/reid_poole_music/" target="_blank" rel="noreferrer" className="hover:text-foreground">
               Instagram
             </a>
-            <a href="https://www.facebook.com/reidpoole" target="_blank" rel="noreferrer" className="hover:text-slate-100">
+            <a href="https://www.facebook.com/reidpoole" target="_blank" rel="noreferrer" className="hover:text-foreground">
               Facebook
             </a>
-            <a href="https://www.linkedin.com/in/reid-poole/" target="_blank" rel="noreferrer" className="hover:text-slate-100">
+            <a href="https://www.linkedin.com/in/reid-poole/" target="_blank" rel="noreferrer" className="hover:text-foreground">
               LinkedIn
             </a>
           </div>

@@ -1,12 +1,10 @@
 import Link from "next/link";
 import dayjs from "dayjs";
 import React from "react";
-import { Pencil, Trash2 } from "lucide-react";
+import { ChevronRight, Pencil, Trash2 } from "lucide-react";
 import EventPoster from "./EventPoster";
 import { getEventImageSrc } from "@/util/getEventImageSrc";
 import { getRegionLabel } from "@/constants/regions";
-import { getEventTrustLabels } from "@/util/eventTrust";
-import EventTrustLabels from "./EventTrustLabels";
 
 type EventCardProps = {
   id: number;
@@ -14,6 +12,7 @@ type EventCardProps = {
   slug?: string | null;
   startTime?: string | null;
   city?: string | null;
+  timeKnown?: boolean;
   region?: string | null;
   venueName?: string | null;
   imageUrl?: string | null;
@@ -32,97 +31,51 @@ type EventCardProps = {
 };
 
 const EventCard: React.FC<EventCardProps> = ({
-  id,
-  title,
-  slug,
-  startTime,
-  city,
-  region,
-  venueName,
-  imageUrl,
-  source,
-  sourceLabel,
-  claimedArtist,
-  artistProfileId,
-  venueProfileId,
-  venueProfileUserId,
-  submitterUserId,
-  claimedByUserId,
-  lastEditedByUserId,
-  isFeatured,
-  canManage,
-  onDelete,
+  id, title, slug, startTime, timeKnown = true, city, region, venueName, imageUrl,
+  source, sourceLabel, isFeatured, canManage, onDelete,
 }) => {
   const parsed = startTime ? dayjs(startTime) : null;
   const isValidDate = parsed?.isValid() ?? false;
-
-  if (startTime && !isValidDate) {
-    console.warn("[EventCard] invalid or missing startTime", { title, startTime });
-  }
-
-  const formattedDate = isValidDate ? parsed!.format("ddd, MMM D • h:mm A") : "Date TBA";
+  const date = isValidDate ? parsed!.format("ddd, MMM D") : "Date TBA";
+  const time = isValidDate && timeKnown ? parsed!.format("h:mm A") : "Time TBA";
   const imageSrc = getEventImageSrc(imageUrl);
-  const shouldContainPoster = Boolean(source || sourceLabel);
-  const trustLabels = getEventTrustLabels({
-    source,
-    source_label: sourceLabel,
-    claimed_artist: claimedArtist as any,
-    artist_profile_id: artistProfileId || undefined,
-    venue_profile_id: venueProfileId || undefined,
-    venue_profile_user_id: venueProfileUserId || undefined,
-    user_id: submitterUserId || undefined,
-    claimed_by_user_id: claimedByUserId || undefined,
-    last_edited_by_user_id: lastEditedByUserId || undefined,
-  });
-
+  const location = [venueName, city].map(value => value?.trim()).filter((value): value is string => Boolean(value));
+  const uniqueLocation = location.filter((value, index) => location.findIndex(item => item.toLowerCase() === value.toLowerCase()) === index);
   const cardContent = (
-    <>
-      <div className="relative h-80 w-full sm:h-[21rem]">
-        <EventPoster
-          posterUrl={imageSrc}
-          title={title}
-          variant="card"
-          fit={shouldContainPoster ? "contain" : "cover"}
-          className="h-full w-full"
-        />
-
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/80 to-transparent">
-          <div className="pointer-events-auto space-y-2 px-4 pb-5 pt-4 sm:px-5">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-mist">
-              <span>{formattedDate}</span>
-              {region && (
-                <span className="border border-alpine/60 bg-pine/70 px-2.5 py-1 text-[10px] text-mist">
-                  {getRegionLabel(region)}
-                </span>
-              )}
-              {isFeatured && (
-                <span className="border border-gold/60 bg-gold/15 px-2.5 py-1 text-[10px] text-sun-gold">
-                  Featured
-                </span>
-              )}
-            </div>
-            <EventTrustLabels labels={trustLabels.slice(0, 2)} compact />
-            <h2 className="agg-display text-xl font-semibold leading-tight text-ivory line-clamp-2 sm:text-2xl">{title}</h2>
-            {(venueName || city) && (
-              <p className="text-sm font-medium text-ivory/70 line-clamp-1 sm:text-base">
-                {venueName}
-                {venueName && city ? " • " : ""}
-                {city}
-              </p>
-            )}
-          </div>
-        </div>
+    <div className="grid min-w-0 grid-cols-[64px_minmax(0,1fr)_18px] items-center gap-3 p-3 sm:grid-cols-[80px_minmax(0,1fr)_20px] sm:gap-4 sm:p-4 xl:grid-cols-[80px_112px_minmax(0,1fr)_20px]">
+      <div className="min-w-0 self-center overflow-hidden rounded-lg">
+        <EventPoster posterUrl={imageSrc} title={title} variant="square"
+          fit={source || sourceLabel ? "contain" : "cover"} />
       </div>
-    </>
+      <div className="hidden min-w-0 xl:block xl:border-r xl:border-line xl:pr-3">
+        <time dateTime={isValidDate ? (timeKnown ? startTime || undefined : parsed!.format("YYYY-MM-DD")) : undefined}
+          className="hidden text-sm font-bold text-accent xl:block">
+          <span className="block text-xs font-medium text-muted">{date}</span>
+          {time}
+        </time>
+      </div>
+      <div className="col-start-2 row-start-1 min-w-0 sm:col-start-2 xl:col-start-3">
+        <time dateTime={isValidDate ? (timeKnown ? startTime || undefined : parsed!.format("YYYY-MM-DD")) : undefined}
+          className="block text-xs font-semibold text-accent xl:hidden">{date} · {time}</time>
+        <h3 className="mt-1 break-words text-base font-bold leading-snug text-foreground sm:text-lg xl:mt-0">{title}</h3>
+        {uniqueLocation.length > 0 && (
+          <p className="mt-1 break-words text-xs leading-snug text-muted sm:text-sm">{uniqueLocation.join(" · ")}</p>
+        )}
+        <p className="mt-1 text-[11px] font-medium text-muted">
+          {region ? getRegionLabel(region) : ""}{region && isFeatured ? " · " : ""}{isFeatured ? "Featured" : ""}
+        </p>
+      </div>
+      {slug && <ChevronRight aria-hidden="true" className="col-start-3 row-start-1 h-5 w-5 text-accent xl:col-start-4" />}
+    </div>
   );
 
   const actionControls = canManage ? (
-    <div className="absolute right-3 top-3 z-10 flex gap-2">
+    <div className="flex justify-end gap-2 border-t border-line px-3 py-2">
       <Link
         href={`/events/edit/${id}`}
         aria-label={`Edit ${title}`}
         title="Edit event"
-        className="inline-flex h-9 w-9 items-center justify-center border border-gold/60 bg-black/90 text-ivory shadow-lg shadow-black/30 transition hover:border-sun-gold hover:text-sun-gold"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-subtle text-foreground transition hover:text-accent focus-visible:ring-2 focus-visible:ring-accent"
       >
         <Pencil className="h-4 w-4" />
       </Link>
@@ -138,7 +91,7 @@ const EventCard: React.FC<EventCardProps> = ({
               onDelete(id);
             }
           }}
-          className="inline-flex h-9 w-9 items-center justify-center border border-copper bg-black/90 text-mist shadow-lg shadow-black/30 transition hover:bg-copper/20"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-subtle text-foreground transition hover:text-accent focus-visible:ring-2 focus-visible:ring-accent"
         >
           <Trash2 className="h-4 w-4" />
         </button>
@@ -148,9 +101,8 @@ const EventCard: React.FC<EventCardProps> = ({
 
   const card = (
     <article
-      className="agg-corner-frame relative overflow-hidden border border-gold/35 bg-[#11130e] shadow-lg transition hover:-translate-y-1 hover:border-sun-gold hover:shadow-gold/10"
+      className="relative overflow-hidden rounded-xl border border-line bg-surface transition hover:border-accent"
     >
-      {actionControls}
       {slug ? (
         <Link href={`/eventRouter/${slug}`} className="group block">
           {cardContent}
@@ -158,6 +110,7 @@ const EventCard: React.FC<EventCardProps> = ({
       ) : (
         cardContent
       )}
+      {actionControls}
     </article>
   );
 

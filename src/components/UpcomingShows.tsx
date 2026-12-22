@@ -35,16 +35,16 @@ const UpcomingShows: React.FC<UpcomingShowsProps> = ({ user, userGenres, events 
   }, [userGenres, events]);
 
   return (
-    <div className="mt-6 border border-gold/30 bg-black/60 p-5 text-ivory shadow-lg shadow-black/70 sm:p-6">
+    <div className="mt-6 border border-accent/40 bg-surface p-5 text-foreground shadow-lg shadow-black/5 sm:p-6">
       <div className="mb-4 flex items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-black uppercase tracking-wider text-alpine">Suggested events</p>
-          <h2 className="agg-display mt-1 text-xl font-semibold text-sun-gold">
+          <p className="text-xs font-black uppercase tracking-wider text-link">Suggested events</p>
+          <h2 className="agg-display mt-1 text-xl font-semibold text-accent">
             {user.displayName}&apos;s Music Picks
           </h2>
         </div>
         {filteredEvents.length > 0 && (
-          <span className="shrink-0 border border-gold/40 bg-[#11130e] px-2.5 py-1 text-xs font-semibold text-mist">
+          <span className="shrink-0 border border-accent/40 bg-[#11130e] px-2.5 py-1 text-xs font-semibold text-foreground">
             {filteredEvents.length}
           </span>
         )}
@@ -56,7 +56,7 @@ const UpcomingShows: React.FC<UpcomingShowsProps> = ({ user, userGenres, events 
               <li key={event.id}>
                 <Link
                   href={`/eventRouter/${event.slug}`}
-                  className="flex items-center gap-3 border border-gold/25 bg-[#11130e] p-3 transition hover:border-sun-gold"
+                  className="flex items-center gap-3 border border-accent/40 bg-[#11130e] p-3 transition hover:border-accent"
                   aria-label={`View details for ${event.title}`}
                 >
                   <EventPoster
@@ -66,11 +66,11 @@ const UpcomingShows: React.FC<UpcomingShowsProps> = ({ user, userGenres, events 
                     className="w-16 flex-shrink-0 sm:w-20"
                   />
                   <div className="flex-1">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-alpine">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-link">
                       {parseLocalDayjs(event.date).format('ddd, MMM D')}
                     </p>
-                    <p className="text-sm font-semibold text-ivory sm:text-base">{event.title}</p>
-                    <p className="text-xs text-ivory/55 sm:text-sm">
+                    <p className="text-sm font-semibold text-foreground sm:text-base">{event.title}</p>
+                    <p className="text-xs text-foreground sm:text-sm">
                       {event.venue_name}
                       {event.location ? ` • ${event.location}` : ''}
                     </p>
@@ -82,7 +82,7 @@ const UpcomingShows: React.FC<UpcomingShowsProps> = ({ user, userGenres, events 
           </ul>
         </div>
       ) : (
-        <p className="text-center text-sm text-ivory/45">No upcoming events match your favorite genres yet.</p>
+        <p className="text-center text-sm text-foreground">No upcoming events match your favorite genres yet.</p>
       )}
     </div>
   );

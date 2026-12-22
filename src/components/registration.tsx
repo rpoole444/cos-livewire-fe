@@ -108,9 +108,9 @@ const RegistrationForm: React.FC<RegistrationProps> = ({ setAuthMode, onSuccess,
 
   if (registrationSuccess) {
     return (
-      <div className="space-y-2 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-5 text-center text-sm text-emerald-100">
-        <p className="text-base font-semibold text-emerald-300">Registration successful!</p>
-        <p className="text-xs text-emerald-200">Redirecting to login…</p>
+      <div className="space-y-2 rounded-2xl border border-accent/40 bg-accent/10 p-5 text-center text-sm text-link">
+        <p className="text-base font-semibold text-link">Registration successful!</p>
+        <p className="text-xs text-link">Redirecting to login…</p>
       </div>
     );
   }
@@ -118,13 +118,13 @@ const RegistrationForm: React.FC<RegistrationProps> = ({ setAuthMode, onSuccess,
   return (
     <form className="space-y-5" onSubmit={handleRegister}>
       {inviteCode && (
-        <div className="rounded-lg border border-emerald-400/50 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
-          You&apos;re using invite <strong className="text-emerald-100">{inviteCode}</strong>. If valid, you&apos;ll get an extended trial.
+        <div className="rounded-lg border border-accent/40 bg-accent/10 px-3 py-2 text-xs text-link">
+          You&apos;re using invite <strong className="text-link">{inviteCode}</strong>. If valid, you&apos;ll get an extended trial.
         </div>
       )}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <label htmlFor="first-name" className="text-xs font-medium uppercase tracking-[0.12em] text-slate-300">
+          <label htmlFor="first-name" className="text-xs font-medium uppercase tracking-[0.12em] text-foreground">
             First name
           </label>
           <input
@@ -133,14 +133,14 @@ const RegistrationForm: React.FC<RegistrationProps> = ({ setAuthMode, onSuccess,
             type="text"
             autoComplete="given-name"
             required
-            className="w-full rounded-lg border border-slate-700/80 bg-slate-900/70 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/80 focus:outline-none focus:ring-2 focus:ring-emerald-400/70"
+            className="w-full rounded-lg border border-line bg-subtle px-3 py-2.5 text-sm text-foreground placeholder:text-muted focus:border-accent/40 focus:outline-none focus:ring-2 focus:ring-accent/40"
             placeholder="Your first name"
             value={firstName}
             onChange={(e) => setFirstName(e.target.value)}
           />
         </div>
         <div className="space-y-2">
-          <label htmlFor="last-name" className="text-xs font-medium uppercase tracking-[0.12em] text-slate-300">
+          <label htmlFor="last-name" className="text-xs font-medium uppercase tracking-[0.12em] text-foreground">
             Last name
           </label>
           <input
@@ -149,7 +149,7 @@ const RegistrationForm: React.FC<RegistrationProps> = ({ setAuthMode, onSuccess,
             type="text"
             autoComplete="family-name"
             required
-            className="w-full rounded-lg border border-slate-700/80 bg-slate-900/70 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/80 focus:outline-none focus:ring-2 focus:ring-emerald-400/70"
+            className="w-full rounded-lg border border-line bg-subtle px-3 py-2.5 text-sm text-foreground placeholder:text-muted focus:border-accent/40 focus:outline-none focus:ring-2 focus:ring-accent/40"
             placeholder="Your last name"
             value={lastName}
             onChange={(e) => setLastName(e.target.value)}
@@ -158,7 +158,7 @@ const RegistrationForm: React.FC<RegistrationProps> = ({ setAuthMode, onSuccess,
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="display-name" className="text-xs font-medium uppercase tracking-[0.12em] text-slate-300">
+        <label htmlFor="display-name" className="text-xs font-medium uppercase tracking-[0.12em] text-foreground">
           Display name
         </label>
         <input
@@ -166,7 +166,7 @@ const RegistrationForm: React.FC<RegistrationProps> = ({ setAuthMode, onSuccess,
           name="display-name"
           type="text"
           required
-          className="w-full rounded-lg border border-slate-700/80 bg-slate-900/70 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/80 focus:outline-none focus:ring-2 focus:ring-emerald-400/70"
+          className="w-full rounded-lg border border-line bg-subtle px-3 py-2.5 text-sm text-foreground placeholder:text-muted focus:border-accent/40 focus:outline-none focus:ring-2 focus:ring-accent/40"
           placeholder="Band or artist name"
           value={displayName}
           onChange={(e) => setDisplayName(e.target.value)}
@@ -174,7 +174,7 @@ const RegistrationForm: React.FC<RegistrationProps> = ({ setAuthMode, onSuccess,
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="email" className="text-xs font-medium uppercase tracking-[0.12em] text-slate-300">
+        <label htmlFor="email" className="text-xs font-medium uppercase tracking-[0.12em] text-foreground">
           Email
         </label>
         <input
@@ -183,7 +183,7 @@ const RegistrationForm: React.FC<RegistrationProps> = ({ setAuthMode, onSuccess,
           type="email"
           autoComplete="email"
           required
-          className="w-full rounded-lg border border-slate-700/80 bg-slate-900/70 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/80 focus:outline-none focus:ring-2 focus:ring-emerald-400/70"
+          className="w-full rounded-lg border border-line bg-subtle px-3 py-2.5 text-sm text-foreground placeholder:text-muted focus:border-accent/40 focus:outline-none focus:ring-2 focus:ring-accent/40"
           placeholder="you@email.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -191,14 +191,14 @@ const RegistrationForm: React.FC<RegistrationProps> = ({ setAuthMode, onSuccess,
       </div>
 
   <div className="space-y-2">
-    <label htmlFor="description" className="text-xs font-medium uppercase tracking-[0.12em] text-slate-300">
+    <label htmlFor="description" className="text-xs font-medium uppercase tracking-[0.12em] text-foreground">
       About you
     </label>
     <textarea
       id="description"
       name="description"
       rows={3}
-      className="w-full rounded-lg border border-slate-700/80 bg-slate-900/70 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/80 focus:outline-none focus:ring-2 focus:ring-emerald-400/70"
+      className="w-full rounded-lg border border-line bg-subtle px-3 py-2.5 text-sm text-foreground placeholder:text-muted focus:border-accent/40 focus:outline-none focus:ring-2 focus:ring-accent/40"
       placeholder="Describe your sound, instruments, or role"
       value={description}
       onChange={(e) => setDescription(e.target.value)}
@@ -207,10 +207,10 @@ const RegistrationForm: React.FC<RegistrationProps> = ({ setAuthMode, onSuccess,
 
   <div className="space-y-2">
     <div className="flex items-center justify-between">
-      <label className="text-xs font-medium uppercase tracking-[0.12em] text-slate-300">
+      <label className="text-xs font-medium uppercase tracking-[0.12em] text-foreground">
         Top genres (pick up to 3)
       </label>
-      <span className="text-[11px] uppercase tracking-[0.2em] text-slate-500">{genres.length}/3</span>
+      <span className="text-[11px] uppercase tracking-[0.2em] text-muted">{genres.length}/3</span>
     </div>
     <div className="flex flex-wrap gap-2">
       {genreOptions.map((genre) => {
@@ -222,8 +222,8 @@ const RegistrationForm: React.FC<RegistrationProps> = ({ setAuthMode, onSuccess,
             onClick={() => handleGenreChange(genre)}
             className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
               selected
-                ? "border-emerald-400 bg-emerald-500/20 text-emerald-200"
-                : "border-slate-700 bg-slate-900/60 text-slate-300 hover:border-emerald-400/60"
+                ? "border-accent bg-accent/10 text-link"
+                : "border-line bg-subtle text-foreground hover:border-accent/40"
             }`}
           >
             {genre}
@@ -234,7 +234,7 @@ const RegistrationForm: React.FC<RegistrationProps> = ({ setAuthMode, onSuccess,
   </div>
 
       <div className="space-y-2">
-        <label htmlFor="password" className="text-xs font-medium uppercase tracking-[0.12em] text-slate-300">
+        <label htmlFor="password" className="text-xs font-medium uppercase tracking-[0.12em] text-foreground">
           Password
         </label>
         <div className="relative">
@@ -244,7 +244,7 @@ const RegistrationForm: React.FC<RegistrationProps> = ({ setAuthMode, onSuccess,
             type={showPassword ? "text" : "password"}
             autoComplete="new-password"
             required
-            className="w-full rounded-lg border border-slate-700/80 bg-slate-900/70 px-3 py-2.5 pr-12 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/80 focus:outline-none focus:ring-2 focus:ring-emerald-400/70"
+            className="w-full rounded-lg border border-line bg-subtle px-3 py-2.5 pr-12 text-sm text-foreground placeholder:text-muted focus:border-accent/40 focus:outline-none focus:ring-2 focus:ring-accent/40"
             placeholder="Create a strong password"
             value={password}
             onChange={(e) => {
@@ -257,23 +257,23 @@ const RegistrationForm: React.FC<RegistrationProps> = ({ setAuthMode, onSuccess,
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-emerald-300 hover:text-emerald-200"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-link hover:text-link"
           >
             {showPassword ? "Hide" : "Show"}
           </button>
         </div>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted">
           At least 8 characters with uppercase, lowercase, numbers, and a special symbol.
         </p>
         {passwordStrength && (
-          <p className={`text-xs ${passwordStrength === "Strong" ? "text-emerald-300" : "text-rose-300"}`}>
+          <p className={`text-xs ${passwordStrength === "Strong" ? "text-link" : "text-danger"}`}>
             {passwordStrength}
           </p>
         )}
       </div>
 
       {errorMessage && (
-        <div className="rounded-lg border border-rose-500/60 bg-rose-950/40 px-3 py-2 text-xs text-rose-100">
+        <div className="rounded-lg border border-danger/50 bg-danger/10 px-3 py-2 text-xs text-danger">
           {errorMessage}
         </div>
       )}
@@ -281,33 +281,33 @@ const RegistrationForm: React.FC<RegistrationProps> = ({ setAuthMode, onSuccess,
       <button
         type="submit"
         disabled={isSubmitting}
-        className="inline-flex w-full items-center justify-center rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-500/40 transition hover:-translate-y-[1px] hover:bg-emerald-400 active:translate-y-0 disabled:opacity-70"
+        className="inline-flex w-full items-center justify-center rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-accent-contrast shadow-lg shadow-emerald-500/40 transition hover:-translate-y-[1px] hover:bg-accent active:translate-y-0 disabled:opacity-70"
       >
         {isSubmitting ? "Creating account…" : "Create account"}
       </button>
 
       <div className="relative py-1 text-center">
-        <span className="bg-slate-950 px-3 text-[11px] uppercase tracking-[0.18em] text-slate-500">or</span>
-        <div className="absolute left-0 right-0 top-1/2 -z-10 border-t border-slate-800" />
+        <span className="bg-surface px-3 text-[11px] uppercase tracking-[0.18em] text-muted">or</span>
+        <div className="absolute left-0 right-0 top-1/2 -z-10 border-t border-line" />
       </div>
 
       <button
         type="button"
         onClick={startGoogleLogin}
-        className="inline-flex w-full items-center justify-center rounded-lg border border-slate-700/80 bg-slate-900/70 px-4 py-2.5 text-sm font-semibold text-slate-100 transition hover:border-emerald-400/70 hover:bg-slate-900"
+        className="inline-flex w-full items-center justify-center rounded-lg border border-line bg-subtle px-4 py-2.5 text-sm font-semibold text-foreground transition hover:border-accent/40 hover:bg-subtle"
       >
         Continue with Google
       </button>
-      <p className="text-center text-[11px] leading-5 text-slate-500">
+      <p className="text-center text-[11px] leading-5 text-muted">
         Google signup uses identity only. It does not request Google Calendar access.
       </p>
 
-      <p className="text-center text-xs text-slate-400">
+      <p className="text-center text-xs text-muted">
         Already have an account?{" "}
         <button
           type="button"
           onClick={() => setAuthMode("login")}
-          className="text-emerald-400 underline-offset-2 hover:text-emerald-300 hover:underline"
+          className="text-link underline-offset-2 hover:text-link hover:underline"
         >
           Log in
         </button>

@@ -46,47 +46,47 @@ export default function ForPromotersPage() {
           content="Promote recurring shows, imported calendars, and local music series on Alpine Groove Guide."
         />
       </Head>
-      <main className="min-h-screen bg-slate-950 text-slate-50">
+      <main className="min-h-screen bg-canvas text-foreground">
         <section className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-20">
           <div className="flex flex-col justify-center">
-            <p className="text-xs font-black uppercase tracking-[0.32em] text-emerald-300">For promoters</p>
-            <h1 className="agg-display mt-4 text-4xl font-semibold text-sun-gold sm:text-5xl">
+            <p className="text-xs font-black uppercase tracking-[0.32em] text-link">For promoters</p>
+            <h1 className="agg-display mt-4 text-4xl font-semibold text-accent sm:text-5xl">
               Turn scattered show info into a trusted local calendar.
             </h1>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-foreground sm:text-lg">
               Alpine Groove Guide gives promoters and calendar builders a practical way to submit shows, import batches,
               avoid duplicates, and let artists improve the listings after admin-approved claims.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/artist-signup?type=promoter"
-                className="inline-flex items-center justify-center rounded-full bg-gold px-6 py-3 text-sm font-black uppercase tracking-wider text-black transition hover:bg-sun-gold"
+                className="inline-flex items-center justify-center rounded-full bg-accent px-6 py-3 text-sm font-black uppercase tracking-wider text-accent-contrast transition hover:bg-accent"
               >
                 Create promoter page
               </Link>
               <Link
                 href="/admin/import"
-                className="inline-flex items-center justify-center rounded-full border border-gold/50 px-6 py-3 text-sm font-black uppercase tracking-wider text-sun-gold transition hover:border-sun-gold hover:text-ivory"
+                className="inline-flex items-center justify-center rounded-full border border-accent/40 px-6 py-3 text-sm font-black uppercase tracking-wider text-accent transition hover:border-accent hover:text-foreground"
               >
                 Import calendar
               </Link>
               <Link
                 href="/weekly-poster"
-                className="inline-flex items-center justify-center rounded-full border border-emerald-300/50 px-6 py-3 text-sm font-black uppercase tracking-wider text-emerald-100 transition hover:border-emerald-200 hover:text-white"
+                className="inline-flex items-center justify-center rounded-full border border-accent/40 px-6 py-3 text-sm font-black uppercase tracking-wider text-link transition hover:border-accent hover:text-foreground"
               >
                 Weekly poster
               </Link>
             </div>
-            <p className="mt-4 text-sm text-slate-400">
+            <p className="mt-4 text-sm text-muted">
               {COMMUNITY_ARTIST_ACCESS_LABEL}. Promoter pages can be created while access is open.
             </p>
           </div>
 
-          <div className="agg-corner-frame border border-gold/40 bg-gradient-to-br from-[#171a12] via-black to-[#11130e] p-6 shadow-2xl shadow-black/40">
-            <div className="rounded-3xl border border-slate-800 bg-slate-950/80 p-6">
-              <p className="text-xs uppercase tracking-[0.28em] text-alpine">Promoter workflow</p>
-              <h2 className="mt-2 text-2xl font-semibold text-white">Coverage first, polish second</h2>
-              <p className="mt-4 text-sm leading-relaxed text-slate-300">
+          <div className="agg-corner-frame border border-accent/40 bg-gradient-to-br from-[#171a12] via-surface to-[#11130e] p-6 shadow-2xl shadow-black/5">
+            <div className="rounded-3xl border border-line bg-surface p-6">
+              <p className="text-xs uppercase tracking-[0.28em] text-link">Promoter workflow</p>
+              <h2 className="mt-2 text-2xl font-semibold text-foreground">Coverage first, polish second</h2>
+              <p className="mt-4 text-sm leading-relaxed text-foreground">
                 Imported or promoter-created listings can start simple. The claim flow lets artists attach themselves later,
                 replace generic imagery, and improve public details without making duplicate events.
               </p>
@@ -97,10 +97,10 @@ export default function ForPromotersPage() {
         <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {promoterTools.map(({ title, description, icon: Icon }) => (
-              <article key={title} className="rounded-3xl border border-slate-800 bg-slate-900/70 p-6">
-                <Icon className="h-6 w-6 text-emerald-300" />
-                <h2 className="mt-4 text-xl font-semibold text-white">{title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">{description}</p>
+              <article key={title} className="rounded-3xl border border-line bg-subtle p-6">
+                <Icon className="h-6 w-6 text-link" />
+                <h2 className="mt-4 text-xl font-semibold text-foreground">{title}</h2>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p>
               </article>
             ))}
           </div>
