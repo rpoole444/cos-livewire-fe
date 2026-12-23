@@ -10,7 +10,7 @@ const PrivacyPage = () => {
       <div className="max-w-4xl mx-auto space-y-6">
           <h1 className="text-3xl font-bold">Privacy Policy</h1>
           <p className="text-foreground">
-            This policy explains how Alpine Groove Guide collects, uses, and protects your information when you create an account, publish a Pro page for your artist, venue, or promoter series, or subscribe to Alpine Pro.
+            This policy explains how Alpine Groove Guide collects, uses, and protects your information when you create an account, publish a public page for your artist, venue, or promoter series, save shows, or choose optional email updates.
           </p>
 
           <section className="space-y-3">
@@ -18,6 +18,7 @@ const PrivacyPage = () => {
             <ul className="list-disc list-inside text-foreground space-y-1">
               <li>Account details such as your name, email address, and password hash.</li>
               <li>Profile data like display name, genres, descriptions, and uploaded media.</li>
+              <li>If you request optional local music emails, your email preference, selected region, and consent or unsubscribe status.</li>
               <li>Billing identifiers from Stripe (customer ID, subscription status) &mdash; we never store full card numbers.</li>
             </ul>
           </section>
@@ -32,7 +33,7 @@ const PrivacyPage = () => {
           <section className="space-y-3">
             <h2 className="text-2xl font-semibold">Cookies &amp; Analytics</h2>
             <p className="text-foreground">
-              We may use cookies to keep you logged in and understand basic traffic patterns. You can control cookies through your browser settings.
+              We may use cookies to keep you logged in and understand basic traffic patterns. Saved shows and follows are stored in your browser on this device, not synced to an account. You can clear this storage or control cookies through your browser settings.
             </p>
           </section>
 
@@ -46,7 +47,7 @@ const PrivacyPage = () => {
           <section className="space-y-3">
             <h2 className="text-2xl font-semibold">Your Choices</h2>
             <p className="text-foreground">
-              You can update most profile details from your dashboard. If you need help deleting or exporting data, email us and we’ll do our best to assist while honoring legal obligations.
+              You can update most profile details and opt-in email preferences from your dashboard. Optional music emails require your affirmative choice and can be unsubscribed from separately from essential account messages. If you need help deleting or exporting data, email us and we’ll do our best to assist while honoring legal obligations.
             </p>
           </section>
 

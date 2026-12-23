@@ -86,3 +86,40 @@ export async function updateArtist(slug: string, artistData: any) {
   }
   return res.json();
 }
+
+export interface ProfileOwnershipClaim {
+  id: number;
+  profile_id: number;
+  profile_slug: string;
+  profile_name: string;
+  profile_type: 'artist' | 'venue' | 'promoter';
+  requester_email: string;
+  requester_first_name?: string;
+  requester_last_name?: string;
+  relationship: string;
+  evidence_url?: string | null;
+  note?: string | null;
+  profile_website?: string | null;
+  profile_contact_email?: string | null;
+}
+
+export async function getPendingProfileOwnershipClaims(): Promise<ProfileOwnershipClaim[]> {
+  const response = await fetch(`${API_BASE_URL}/api/artists/profile-claims/admin/pending`, {
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error('Unable to load ownership claims.');
+  return response.json();
+}
+
+export async function reviewProfileOwnershipClaim(id: number, decision: 'approve' | 'decline', adminNotes: string) {
+  const response = await fetch(`${API_BASE_URL}/api/artists/profile-claims/admin/${id}/review`, {
+    method: 'POST', credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ decision, admin_notes: adminNotes }),
+  });
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    throw new Error(error?.message || 'Unable to review this ownership claim.');
+  }
+  return response.json();
+}

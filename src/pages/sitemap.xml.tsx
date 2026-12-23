@@ -2,6 +2,7 @@ import type { GetServerSideProps } from 'next';
 import { MUSIC_REGIONS } from '@/constants/regions';
 import { API_BASE_URL, SITE_URL, getSeoIndexabilityStatus } from '@/lib/seo';
 import { parseLocalDayjs } from '@/util/dateHelper';
+import { directoryProfileHref } from '@/util/directoryProfileHref';
 
 type SitemapUrl = {
   loc: string;
@@ -110,10 +111,10 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     }));
 
   const profileUrls: SitemapUrl[] = profiles
-    .filter((profile: any) => profile?.slug && !profile?.is_shell)
+    .filter((profile: any) => profile?.slug && !profile?.is_shell && directoryProfileHref(profile).valid)
     .slice(0, 5000)
     .map((profile: any) => ({
-      loc: `${SITE_URL}/artists/${profile.slug}`,
+      loc: `${SITE_URL}${directoryProfileHref(profile).href}`,
       lastmod: now,
       changefreq: 'weekly' as const,
       priority: profile.profile_type === 'venue' ? 0.6 : 0.7,

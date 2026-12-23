@@ -20,27 +20,10 @@ const plans = [
 ];
 
 const features = [
-  'Unlimited event submissions with priority placement on the calendar.',
-  'A custom Alpine Pro page for your artist, venue, or promoter series with music, links, and media.',
-  'Built‑in tipping so fans can directly support your work.',
-  'Multiple event submissions at one time.',
-  'Social media links for easy marketing.',
-  'Early access to upcoming community radio tools and analytics.'
-];
-
-const testimonials = [
-  {
-    quote: 'Alpine Pro helped us reach new venues and grow our audience.',
-    author: 'The Summit Trio'
-  },
-  {
-    quote: 'I have discovered new artists and have an easy way to keep track of them as well as support their music!',
-    author: 'Public user'
-  },
-  {
-    quote: 'Fans love being able to tip us right from the event page.',
-    author: 'Sierra Sounds'
-  }
+  'Discover local events without an account.',
+  'Create free public artist, venue, and promoter pages.',
+  'Submit shows for review and link to your event information or tickets.',
+  'Build a shareable calendar and profile for your music community.',
 ];
 
 export default function UpgradePage() {
@@ -83,18 +66,18 @@ export default function UpgradePage() {
         {/* HERO */}
         <section className="text-center py-16 px-6 bg-black">
           <h1 className="text-4xl font-extrabold text-gold mb-4">
-            {communityAccessActive ? 'Support Alpine Groove Guide' : 'Upgrade to Alpine Pro'}
+            {communityAccessActive ? 'Alpine Groove Guide is free' : 'Upgrade to Alpine Pro'}
           </h1>
           <p className="max-w-2xl mx-auto text-lg text-gray-300">
             {communityAccessActive
-              ? `${COMMUNITY_ARTIST_ACCESS_LABEL}. Paid support stays open for people who want to help keep the guide growing.`
+              ? `${COMMUNITY_ARTIST_ACCESS_LABEL}. No subscription is required to discover, submit, or share local music.`
               : 'Reach more fans, book more rooms, and give your artist, venue, or promoter brand a premium home across the Front Range.'}
           </p>
         </section>
 
         {/* VALUE SECTION */}
         <section className="py-12 px-6 max-w-4xl mx-auto">
-          <h2 className="text-2xl font-semibold text-center mb-6">What You Get</h2>
+          <h2 className="text-2xl font-semibold text-center mb-6">{communityAccessActive ? "Community tools" : "Explore our tools"}</h2>
           <ul className="list-disc list-inside space-y-3 text-left md:text-lg">
             {features.map((f) => (
               <li key={f}>{f}</li>
@@ -104,7 +87,7 @@ export default function UpgradePage() {
 
         {/* PLANS SECTION */}
         <section className="bg-gray-800 py-12 px-6 text-center">
-          <h2 className="text-2xl font-semibold mb-6">{communityAccessActive ? 'Optional Support Plans' : 'Choose Your Plan'}</h2>
+          <h2 className="text-2xl font-semibold mb-6">{communityAccessActive ? 'Optional support, not required' : 'Choose Your Plan'}</h2>
           <div className="flex flex-col items-center">
             <div className="flex gap-4 mb-6 flex-wrap justify-center">
               {plans.map((plan) => (
@@ -132,7 +115,7 @@ export default function UpgradePage() {
               {loading ? 'Redirecting…' : communityAccessActive ? `Support (${plans.find(p => p.id === selectedPlan)?.price})` : `Subscribe (${plans.find(p => p.id === selectedPlan)?.price})`}
             </button>
             <p className="mt-4 text-sm text-gray-300">
-              {communityAccessActive ? 'Artist page creation is free while community access is open; this is optional support.' : 'Save over 15% with the annual plan.'}
+              {communityAccessActive ? 'Keep using AGG for free. If you intentionally choose a support plan, it renews until canceled.' : 'Save over 15% with the annual plan.'}
             </p>
           </div>
         </section>
@@ -152,19 +135,6 @@ export default function UpgradePage() {
             {communityAccessActive ? 'Create Free Artist Page →' : 'Start Free Trial →'}
           </Link>
           <p className="text-sm text-gray-400 mt-2">No credit card required.</p>
-        </section>
-
-        {/* TESTIMONIALS */}
-        <section className="py-12 px-6 max-w-5xl mx-auto">
-          <h2 className="text-2xl font-semibold text-center mb-6">What Alpine Pro members are saying</h2>
-          <div className="grid gap-6 md:grid-cols-3">
-            {testimonials.map((t) => (
-              <blockquote key={t.author} className="bg-gray-800 p-6 rounded-lg text-left">
-                <p className="italic mb-2">&quot;{t.quote}&quot;</p>
-                <footer className="text-sm text-gray-400">&mdash; {t.author}</footer>
-              </blockquote>
-            ))}
-          </div>
         </section>
 
         {/* LOGIN / HOME */}

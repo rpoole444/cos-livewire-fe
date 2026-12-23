@@ -1,13 +1,15 @@
 import { GetServerSideProps } from 'next';
 import ThisWeekGuide from '@/components/ThisWeekGuide';
 import { RegionFilterValue, isMusicRegionSlug } from '@/constants/regions';
+import { resolveWeeklyStart } from '@/util/weeklyRange';
 
 type ThisWeekRegionPageProps = {
   region: RegionFilterValue;
+  date: string;
 };
 
-export default function ThisWeekRegionPage({ region }: ThisWeekRegionPageProps) {
-  return <ThisWeekGuide initialRegion={region} />;
+export default function ThisWeekRegionPage({ region, date }: ThisWeekRegionPageProps) {
+  return <ThisWeekGuide initialRegion={region} date={date} />;
 }
 
 export const getServerSideProps: GetServerSideProps<ThisWeekRegionPageProps> = async (context) => {
@@ -20,6 +22,7 @@ export const getServerSideProps: GetServerSideProps<ThisWeekRegionPageProps> = a
   return {
     props: {
       region,
+      date: resolveWeeklyStart(context.query.date),
     },
   };
 };

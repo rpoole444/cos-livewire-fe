@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { getRegionLabel } from '@/constants/regions';
+import { getRegionLabel, REGION_ALL, RegionFilterValue } from '@/constants/regions';
 import { Event } from '@/interfaces/interfaces';
 import { parseLocalDayjs } from '@/util/dateHelper';
 
@@ -70,6 +70,14 @@ export const getWeeklyEvents = (events: Event[], weekStart: dayjs.Dayjs, weekEnd
         .localeCompare(`${bDate.isValid() ? bDate.format('YYYY-MM-DD') : b.date} ${b.start_time || ''}`);
     })
 );
+
+export const selectWeeklyEvents = (events: unknown[], region: RegionFilterValue, weekStart: dayjs.Dayjs, weekEnd: dayjs.Dayjs) =>
+  getWeeklyEvents(events.filter((event): event is Event => {
+    if (!event || typeof event !== 'object') return false;
+    const item = event as Partial<Event>;
+    return Boolean(item.is_approved === true && typeof item.date === 'string' &&
+      (region === REGION_ALL || item.region === region));
+  }), weekStart, weekEnd);
 
 type PosterRow =
   | { type: 'day'; label: string; height: number }
@@ -169,11 +177,14 @@ const buildPosterSvgPage = (
   weekEnd: dayjs.Dayjs,
   pageNumber: number,
   pageCount: number,
+  region: RegionFilterValue,
 ) => {
   const pageLabel = pageCount > 1
     ? `<text x="540" y="1158" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#F4E7B8">Page ${pageNumber} of ${pageCount}</text>`
     : '';
 
+  const regionTitle = region === REGION_ALL ? 'Front Range Shows' : `${getRegionLabel(region)} Shows`;
+  const regionTitleSize = Math.min(58, Math.floor(1500 / Math.max(1, regionTitle.length)));
   return `
 <svg xmlns="http://www.w3.org/2000/svg" width="${POSTER_WIDTH}" height="${POSTER_HEIGHT}" viewBox="0 0 ${POSTER_WIDTH} ${POSTER_HEIGHT}" style="display:block;width:100%;height:auto;max-width:100%;">
   <defs>
@@ -204,7 +215,7 @@ const buildPosterSvgPage = (
   }).join('')}
   <text x="540" y="150" text-anchor="middle" font-family="Georgia, serif" font-size="30" font-weight="700" fill="#F4E7B8">AGG</text>
   <text x="540" y="226" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="800" letter-spacing="8" fill="#CDEBE5" stroke="#050806" stroke-width="2" paint-order="stroke">THIS WEEK IN LIVE MUSIC</text>
-  <text x="540" y="290" text-anchor="middle" font-family="Georgia, serif" font-size="58" font-weight="700" fill="#E0B861" stroke="#0B0C09" stroke-width="2" paint-order="stroke">Front Range Shows</text>
+  <text x="540" y="290" text-anchor="middle" font-family="Georgia, serif" font-size="${regionTitleSize}" font-weight="700" fill="#E0B861" stroke="#0B0C09" stroke-width="2" paint-order="stroke">${escapeXml(regionTitle)}</text>
   <text x="540" y="335" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#F4E7B8" stroke="#0B0C09" stroke-width="1.5" paint-order="stroke">${escapeXml(`${weekStart.format('MMM D')} - ${weekEnd.format('MMM D')}`)}</text>
   ${renderPosterRows(rows)}
   ${pageLabel}
@@ -214,7 +225,7 @@ const buildPosterSvgPage = (
 </svg>`;
 };
 
-export const buildPosterSvgPages = (events: Event[], weekStart: dayjs.Dayjs, weekEnd: dayjs.Dayjs) => {
+export const buildPosterSvgPages = (events: Event[], weekStart: dayjs.Dayjs, weekEnd: dayjs.Dayjs, region: RegionFilterValue = REGION_ALL) => {
   const pages = paginatePosterRows(buildPosterRows(events));
-  return pages.map((rows, index) => buildPosterSvgPage(rows, weekStart, weekEnd, index + 1, pages.length));
+  return pages.map((rows, index) => buildPosterSvgPage(rows, weekStart, weekEnd, index + 1, pages.length, region));
 };

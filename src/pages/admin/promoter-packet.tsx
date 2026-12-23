@@ -1,54 +1,32 @@
 import Head from 'next/head';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
-import dayjs from 'dayjs';
+import { useMemo, useState } from 'react';
+import { REGION_ALL } from '@/constants/regions';
+import { mountainDateKey } from '@/util/weeklyRange';
+import { useWeeklyEvents } from '@/hooks/useWeeklyEvents';
 import { useAdminRouteGuard } from '@/hooks/useAdminRouteGuard';
-import { Event } from '@/interfaces/interfaces';
 import {
   POSTER_HEIGHT,
   POSTER_WIDTH,
   buildPosterSvgPages,
   formatWeeklyEventLine,
-  getWeeklyEvents,
 } from '@/util/weeklyPoster';
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
 
 const AdminPromoterPacketPage = () => {
   const { isAuthorized, loading } = useAdminRouteGuard();
-  const [events, setEvents] = useState<Event[]>([]);
+  const [date] = useState(() => mountainDateKey());
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const { events: weeklyEvents, status, start: weekStart, end: weekEnd, retry } =
+    useWeeklyEvents(REGION_ALL, date, isAuthorized);
 
-  useEffect(() => {
-    if (!isAuthorized) return;
-
-    const fetchEvents = async () => {
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/events`, { credentials: 'include' });
-        const data = await res.json().catch(() => []);
-        if (!res.ok) throw new Error(data?.message || 'Unable to load events.');
-        setEvents(Array.isArray(data) ? data : []);
-      } catch (error) {
-        console.error('Unable to load weekly packet events', error);
-        setStatusMessage('Unable to load approved events right now.');
-      }
-    };
-
-    fetchEvents();
-  }, [isAuthorized]);
-
-  const weekStart = dayjs().startOf('day');
-  const weekEnd = weekStart.add(7, 'day').endOf('day');
-  const weeklyEvents = useMemo(() => getWeeklyEvents(events, weekStart, weekEnd), [events, weekEnd, weekStart]);
-
-  const packetText = [
+  const packetText = status === 'ready' ? [
     `This week on Alpine Groove Guide (${weekStart.format('MMM D')} - ${weekEnd.format('MMM D')})`,
     '',
     ...weeklyEvents.map(formatWeeklyEventLine),
     '',
     'Full calendar: https://app.alpinegrooveguide.com',
-  ].join('\n');
-  const posterSvgs = useMemo(() => buildPosterSvgPages(weeklyEvents, weekStart, weekEnd), [weeklyEvents, weekEnd, weekStart]);
+  ].join('\n') : '';
+  const posterSvgs = useMemo(() => weeklyEvents.length ? buildPosterSvgPages(weeklyEvents, weekStart, weekEnd) : [], [weeklyEvents, weekEnd, weekStart]);
 
   const downloadPosterPng = async () => {
     try {
@@ -158,9 +136,16 @@ const AdminPromoterPacketPage = () => {
 
           <section className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
             <div className="rounded-3xl border border-slate-800 bg-slate-950/70 p-6">
-              <h2 className="text-lg font-semibold">{weeklyEvents.length} events this week</h2>
+              <h2 className="text-lg font-semibold">{status === 'loading' ? 'Loading events…' : status === 'error' ? 'Events unavailable' : `${weeklyEvents.length} ${weeklyEvents.length === 1 ? 'event' : 'events'} this week`}</h2>
               <div className="mt-4 max-h-[560px] space-y-3 overflow-y-auto pr-1">
-                {weeklyEvents.length ? weeklyEvents.map((event) => (
+                 {status === 'loading' ? (
+                  <p role="status" className="text-sm text-slate-400">Loading approved events…</p>
+                ) : status === 'error' ? (
+                  <div role="alert" className="space-y-3 text-sm text-rose-200">
+                    <p>Unable to load approved events right now.</p>
+                    <button type="button" onClick={retry} className="rounded-xl border border-rose-400/50 px-4 py-2 font-bold">Try again</button>
+                  </div>
+                ) : weeklyEvents.length ? weeklyEvents.map((event) => (
                   <Link
                     key={event.id}
                     href={`/eventRouter/${event.slug}`}
@@ -180,11 +165,16 @@ const AdminPromoterPacketPage = () => {
                 <h2 className="text-lg font-semibold">Copy-ready packet</h2>
                 <button
                   type="button"
+                  disabled={status !== 'ready' || !weeklyEvents.length}
                   onClick={async () => {
-                    await navigator.clipboard.writeText(packetText);
-                    setStatusMessage('Weekly packet copied.');
+                    try {
+                      await navigator.clipboard.writeText(packetText);
+                      setStatusMessage('Weekly packet copied.');
+                    } catch {
+                      setStatusMessage('Unable to copy the packet. You can select and copy the text instead.');
+                    }
                   }}
-                  className="rounded-full bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
+                  className="rounded-full bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Copy packet
                 </button>
@@ -213,15 +203,17 @@ const AdminPromoterPacketPage = () => {
               <div className="flex flex-wrap gap-3">
                 <button
                   type="button"
+                  disabled={!posterSvgs.length}
                   onClick={downloadPosterPng}
-                  className="rounded-full bg-amber-400 px-4 py-2 text-sm font-black text-slate-950 transition hover:bg-amber-300"
+                  className="rounded-full bg-amber-400 px-4 py-2 text-sm font-black text-slate-950 transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Download PNG pages
                 </button>
                 <button
                   type="button"
+                  disabled={!posterSvgs.length}
                   onClick={() => window.print()}
-                  className="rounded-full border border-amber-300/60 px-4 py-2 text-sm font-semibold text-amber-100 transition hover:bg-amber-500/20"
+                  className="rounded-full border border-amber-300/60 px-4 py-2 text-sm font-semibold text-amber-100 transition hover:bg-amber-500/20 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Print / Save PDF
                 </button>

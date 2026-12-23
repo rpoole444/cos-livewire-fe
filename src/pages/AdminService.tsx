@@ -7,11 +7,12 @@ import { useRouter } from "next/router";
 import EventReview from '@/components/EventReview';
 import ArtistReview from '@/components/ArtistReview';
 import EventClaimReview from '@/components/EventClaimReview';
-import { getPendingArtists } from '@/lib/artistsApi';
+import { getPendingArtists, getPendingProfileOwnershipClaims } from '@/lib/artistsApi';
 import { getAdminSummary, getEventClaimRequests } from '@/lib/api';
 import { useState } from 'react';
 import { CalendarCheck, CheckCircle2, DatabaseZap, ExternalLink, FileDown, Handshake, ImagePlus, LogOut, Mail, Music2, ShieldCheck, UploadCloud, Users } from 'lucide-react';
 import { parseLocalDayjs } from '@/util/dateHelper';
+import { REGION_ALL, REGION_FILTER_OPTIONS, getRegionLabel, type RegionFilterValue } from '@/constants/regions';
 
 interface AdminSummary {
   counts: {
@@ -74,6 +75,11 @@ const AdminService: React.FC = () => {
   const [newsletterMessage, setNewsletterMessage] = useState('');
   const [newsletterStatus, setNewsletterStatus] = useState('');
   const [newsletterSending, setNewsletterSending] = useState(false);
+  const [newsletterRegion, setNewsletterRegion] = useState<RegionFilterValue>(REGION_ALL);
+  const [newsletterRecipientPreview, setNewsletterRecipientPreview] = useState<{ key: string; count: number } | null>(null);
+  const newsletterKey = JSON.stringify([newsletterRegion, newsletterSubject, newsletterPreview, newsletterMessage]);
+  const hasCurrentRecipientPreview = newsletterRecipientPreview?.key === newsletterKey;
+
 
   const handleEventCountChange = useCallback((count: number) => setEventCount(count), []);
   const handleArtistCountChange = useCallback((count: number) => setArtistCount(count), []);
@@ -100,8 +106,8 @@ const AdminService: React.FC = () => {
             setSummaryError('Unable to load dashboard summary.');
           })
           .finally(() => setSummaryLoading(false));
-        getPendingArtists()
-          .then((profiles) => setArtistCount(Array.isArray(profiles) ? profiles.length : 0))
+        Promise.all([getPendingArtists(), getPendingProfileOwnershipClaims().catch(() => [])])
+          .then(([profiles, ownershipClaims]) => setArtistCount((Array.isArray(profiles) ? profiles.length : 0) + ownershipClaims.length))
           .catch((error) => {
             console.error('Failed to preload pending profile count', error);
             setArtistCount(0);
@@ -131,10 +137,16 @@ const AdminService: React.FC = () => {
       return;
     }
 
+    if (!dryRun && !hasCurrentRecipientPreview) {
+      setNewsletterStatus('Preview opted-in recipients for this region and message before sending.');
+      return;
+    }
+
     try {
+      setNewsletterRecipientPreview(null);
       setNewsletterSending(true);
       setNewsletterStatus(dryRun ? 'Checking recipient count...' : 'Sending newsletter...');
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/newsletter`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/newsletter/opt-in`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -143,13 +155,25 @@ const AdminService: React.FC = () => {
           preview_text: newsletterPreview,
           message: newsletterMessage,
           dry_run: dryRun,
+          region: newsletterRegion,
         }),
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) {
         throw new Error(data?.message || 'Unable to send newsletter.');
       }
-      setNewsletterStatus(data?.message || (dryRun ? 'Preview complete.' : 'Newsletter sent.'));
+      if (dryRun) {
+        if (data?.dry_run !== true || data?.opt_in_only !== true || data?.region !== newsletterRegion ||
+          !Number.isInteger(data?.recipient_count) || data.recipient_count < 0) {
+          throw new Error('The explicit-consent newsletter endpoint is not ready. Nothing was sent.');
+        }
+        setNewsletterRecipientPreview({ key: newsletterKey, count: data.recipient_count });
+        setNewsletterStatus(`${data.recipient_count} opted-in recipient${data.recipient_count === 1 ? '' : 's'} for ${getRegionLabel(newsletterRegion)}. Nothing sent.`);
+      } else if (data?.opt_in_only === true && data?.region === newsletterRegion && Number.isInteger(data?.sent_count)) {
+        setNewsletterStatus(data?.message || `Sent to ${data.sent_count} opted-in recipients.`);
+      } else {
+        setNewsletterStatus('The send request returned an unverified result. Check delivery logs before sending again.');
+      }
     } catch (error) {
       console.error('Newsletter failed', error);
       setNewsletterStatus(error instanceof Error ? error.message : 'Unable to send newsletter.');
@@ -461,12 +485,18 @@ const AdminService: React.FC = () => {
                   Send a platform update
                 </h2>
                 <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">
-                  Write one short update for registered users. Use this for feature announcements, onboarding notes,
-                  and “here is what you can do now” messages.
+                  Write one short update for people who explicitly opted in. Choose a region for a local music guide or All Front Range for platform news. Preview the audience before sending; opt-outs are always excluded.
                 </p>
               </div>
             </div>
             <div className="mt-5 grid gap-4">
+              <label className="block">
+                <span className="text-sm font-semibold text-slate-200">Recipient region</span>
+                <select value={newsletterRegion} disabled={newsletterSending} onChange={(event) => setNewsletterRegion(event.target.value as RegionFilterValue)}
+                  className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-slate-100">
+                  {REGION_FILTER_OPTIONS.map(({ slug, label }) => <option key={slug} value={slug}>{label}</option>)}
+                </select>
+              </label>
               <label className="block">
                 <span className="text-sm font-semibold text-slate-200">Subject</span>
                 <input
@@ -496,8 +526,10 @@ const AdminService: React.FC = () => {
                 />
               </label>
               {newsletterStatus && (
-                <div className="rounded-xl border border-slate-700 bg-slate-950/70 px-4 py-3 text-sm text-slate-200">
-                  {newsletterStatus}
+                <div role="status" className="rounded-xl border border-slate-700 bg-slate-950/70 px-4 py-3 text-sm text-slate-200">
+                  {newsletterRecipientPreview && !hasCurrentRecipientPreview
+                    ? 'The region or draft changed. Preview the opted-in audience again before sending.'
+                    : newsletterStatus}
                 </div>
               )}
               <div className="flex flex-wrap gap-3">
@@ -511,9 +543,9 @@ const AdminService: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  disabled={newsletterSending}
+                  disabled={newsletterSending || !hasCurrentRecipientPreview || !newsletterRecipientPreview?.count}
                   onClick={() => {
-                    const confirmed = window.confirm('Send this newsletter to all registered users?');
+                    const confirmed = window.confirm(`Send to opted-in recipients for ${getRegionLabel(newsletterRegion)}? The preview counted ${newsletterRecipientPreview?.count ?? 0} people.`);
                     if (confirmed) handleNewsletter(false);
                   }}
                   className="rounded-full bg-amber-400 px-4 py-2 text-sm font-black text-slate-950 transition hover:bg-amber-300 disabled:opacity-60"

@@ -5,7 +5,7 @@ import { COMMUNITY_ARTIST_ACCESS_LABEL } from '@/util/communityAccess';
 
 const artistTools = [
   {
-    title: 'A public home for your shows',
+    title: 'Your free music page',
     description: 'Keep your bio, genre, photos, links, booking contact, and upcoming dates in one artist-friendly page.',
     icon: Music2,
   },
@@ -54,7 +54,7 @@ export default function ForArtistsPage() {
               Make every gig easier to find, share, and improve.
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-foreground sm:text-lg">
-              Alpine Groove Guide gives working musicians a public profile, an accurate show schedule, claim tools for imported listings,
+              Alpine Groove Guide gives working musicians a public profile, a reviewed show schedule, claim tools for imported listings,
               and simple embeds that keep your own website current.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -62,13 +62,13 @@ export default function ForArtistsPage() {
                 href="/artist-signup?type=artist"
                 className="inline-flex items-center justify-center rounded-full bg-accent px-6 py-3 text-sm font-black uppercase tracking-wider text-accent-contrast transition hover:bg-accent"
               >
-                Create artist page
+                Create free artist page
               </Link>
               <Link
-                href="/artists"
+                href="/artists?type=artist"
                 className="inline-flex items-center justify-center rounded-full border border-accent/40 px-6 py-3 text-sm font-black uppercase tracking-wider text-accent transition hover:border-accent hover:text-foreground"
               >
-                Browse artists
+                Find my existing page
               </Link>
             </div>
             <p className="mt-4 text-sm text-muted">
@@ -81,10 +81,10 @@ export default function ForArtistsPage() {
               <p className="text-xs uppercase tracking-[0.28em] text-link">Artist workflow</p>
               <h2 className="mt-2 text-2xl font-semibold text-foreground">From imported listing to stronger public page</h2>
               <ol className="mt-6 space-y-4 text-sm text-foreground">
-                <li><strong className="text-accent">1.</strong> A gig appears from an import, venue, or promoter.</li>
-                <li><strong className="text-accent">2.</strong> You request to claim it with your artist profile.</li>
-                <li><strong className="text-accent">3.</strong> Admin approves the claim.</li>
-                <li><strong className="text-accent">4.</strong> You improve the listing with better photos, copy, links, and details.</li>
+                <li><strong className="text-accent">1.</strong> Create your free page or find a listing you already own.</li>
+                <li><strong className="text-accent">2.</strong> Find a gig and request to connect it to your artist page.</li>
+                <li><strong className="text-accent">3.</strong> The AGG review team verifies the claim.</li>
+                <li><strong className="text-accent">4.</strong> Add photos, links and confirmed show details, then share your calendar.</li>
               </ol>
             </div>
           </div>

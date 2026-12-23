@@ -5,29 +5,31 @@ import "../styles/globals.css";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/router";
+import { authPageHref, safeAuthRedirect } from "@/util/authRedirect";
 
 interface LoginFormProps {
   setAuthMode?: (mode: string) => void;
-  onSuccessRedirect?: string;
+  returnTo?: string;
+  inviteCode?: string;
 }
 
 const LoginForm: React.FC<LoginFormProps> = ({
   setAuthMode,
-  onSuccessRedirect = "/#events",
+  returnTo,
+  inviteCode,
 }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { user, login } = useAuth();
+  const { login } = useAuth();
   const router = useRouter();
   const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || "";
 
   const startGoogleLogin = () => {
-    const redirect = router.query.redirect
-      ? String(router.query.redirect)
-      : onSuccessRedirect;
+    const redirect = safeAuthRedirect(returnTo ?? router.asPath);
     const params = new URLSearchParams({ redirect });
     if (email.trim()) {
       params.set("login_hint", email.trim().toLowerCase());
@@ -44,31 +46,34 @@ const LoginForm: React.FC<LoginFormProps> = ({
   }, [router.isReady, router.query.googleLogin, router.query.message]);
 
   const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
-  event.preventDefault();
-  setErrorMessage('');
+    event.preventDefault();
+    if (isSubmitting) return;
+    setErrorMessage("");
 
-  if (!email || !password) {
-    setErrorMessage("Please enter both email and password.");
-    return;
-  }
+    if (!email.trim() || !password) {
+      setErrorMessage("Please enter both email and password.");
+      return;
+    }
 
-  try {
-    await login(email.toLowerCase(), password);
-    router.push(onSuccessRedirect);
-  } catch (error: any) {
-    const msg =
-      (error?.message?.includes("401") || error?.message?.includes("Unauthorized"))
+    setIsSubmitting(true);
+    try {
+      await login(email.trim().toLowerCase(), password);
+      // Standalone LoginPage redirects after the auth session is available.
+      // Inline login updates its host page without losing the current event.
+    } catch (error: any) {
+      const msg = (error?.message?.includes("401") || error?.message?.includes("Unauthorized"))
         ? "Invalid email or password."
         : error?.message || "Something went wrong. Please try again.";
-    setErrorMessage(msg);
-    console.error("Login error:", error);
-  }
-};
+      setErrorMessage(msg);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div className="space-y-4">
       {errorMessage && (
-        <div className="rounded-lg border border-danger/50 bg-danger/10 px-3 py-2 text-xs text-danger">
+        <div role="alert" className="rounded-lg border border-danger/50 bg-danger/10 px-3 py-2 text-xs text-danger">
           {errorMessage}
         </div>
       )}
@@ -116,9 +121,10 @@ const LoginForm: React.FC<LoginFormProps> = ({
         </div>
         <button
           type="submit"
+          disabled={isSubmitting}
           className="inline-flex w-full items-center justify-center rounded-lg bg-accent px-3 py-2.5 text-sm font-semibold text-accent-contrast shadow-lg shadow-emerald-500/40 transition hover:-translate-y-[1px] hover:bg-accent active:translate-y-0"
         >
-          Sign in
+          {isSubmitting ? "Signing in…" : "Sign in"}
         </button>
       </form>
       <div className="relative py-1 text-center">
@@ -128,6 +134,7 @@ const LoginForm: React.FC<LoginFormProps> = ({
       <button
         type="button"
         onClick={startGoogleLogin}
+        disabled={isSubmitting}
         className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line bg-subtle px-3 py-2.5 text-sm font-semibold text-foreground transition hover:border-accent/40 hover:bg-subtle"
       >
         Continue with Google
@@ -153,7 +160,7 @@ const LoginForm: React.FC<LoginFormProps> = ({
       ) : (
         <p className="text-center text-xs text-muted">
           Don&apos;t have an account?{" "}
-          <Link href="/RegisterPage" className="text-link underline-offset-2 hover:text-link hover:underline">
+          <Link href={authPageHref("register", returnTo ?? router.asPath, inviteCode)} className="text-link underline-offset-2 hover:text-link hover:underline">
             Create one
           </Link>
         </p>

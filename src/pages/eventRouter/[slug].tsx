@@ -12,13 +12,15 @@ import RegistrationForm from "@/components/registration";
 import { Artist, Event } from "@/interfaces/interfaces";
 import { useAuth } from "@/context/AuthContext";
 import { FaFacebookF, FaTwitter, FaLink, FaLocationArrow, FaShareAlt } from "react-icons/fa";
-import { Pencil, Trash2 } from "lucide-react";
+import { CalendarPlus, Pencil, Trash2 } from "lucide-react";
+import { SaveShowButton } from "@/components/FanActions";
+import { buildCalendarExport } from "@/util/calendarExport";
 import { useRouter } from "next/router";
 import { deleteEvent, fetchEventDetailsBySlug } from "@/lib/api";
 import { canDeleteEvent, canManageEvent } from "@/util/eventPermissions";
 import { shouldShowPublicClaimCta } from "@/util/eventTrust";
-import { parseLocalDayjs } from "@/util/dateHelper";
-import { getGoogleMapsUrl } from "@/util/eventLocation";
+import { buildEventDateTime, parseLocalDayjs } from "@/util/dateHelper";
+import { getEventMapAddress, getGoogleMapsUrl } from "@/util/eventLocation";
 import { buildBreadcrumbJsonLd, buildEventJsonLd } from "@/lib/seo";
 import dayjs from "dayjs";
 
@@ -134,6 +136,18 @@ const EventDetailPage = ({ event, events }: Props) => {
   const artistWebsiteHref = toExternalHref(currentEvent.claimed_artist?.website);
   const eventInfoHref = toExternalHref(currentEvent.website_link || currentEvent.website);
   const mapsUrl = getGoogleMapsUrl(currentEvent);
+  const calendarFile = buildCalendarExport(currentEvent, getEventMapAddress(currentEvent));
+  const downloadCalendar = () => {
+    if (!calendarFile) return;
+    const url = URL.createObjectURL(new Blob([calendarFile], { type: 'text/calendar;charset=utf-8' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `${currentEvent.slug}.ics`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
   const missingKeyDetails = [
     !currentEvent.poster && !currentEvent.display_image_url ? "poster" : null,
     !currentEvent.website_link ? "ticket link" : null,
@@ -305,6 +319,32 @@ const EventDetailPage = ({ event, events }: Props) => {
               ← Back to all events
             </Link>
             <EventDetailCard event={currentEvent} user={user} expandDescription />
+            {currentEvent.is_approved && (
+              <section aria-label="Your plans" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <SaveShowButton show={{
+                    id: currentEvent.id,
+                    slug: currentEvent.slug,
+                    title: currentEvent.title,
+                    startTime: buildEventDateTime(currentEvent.date, currentEvent.start_time),
+                    timeKnown: Boolean(currentEvent.start_time),
+                    venueName: venueDisplayName,
+                    city: currentEvent.venue_profile_city || currentEvent.location || null,
+                    region: currentEvent.region || null,
+                    imageUrl: currentEvent.display_image_url || currentEvent.poster || null,
+                  }} />
+                  {calendarFile && (
+                    <button type="button" onClick={downloadCalendar}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-sm font-semibold text-foreground hover:border-accent hover:text-accent focus-visible:ring-2 focus-visible:ring-accent">
+                      <CalendarPlus size={19} aria-hidden="true" />
+                      Add to calendar (.ics)
+                    </button>
+                  )}
+                  <Link href="/saved" className="rounded-md px-2 py-2 text-sm font-semibold text-link hover:underline">View saved shows</Link>
+                </div>
+                <p className="mt-2 text-xs text-muted">Saved shows stay in this browser. No account needed.{!currentEvent.start_time && calendarFile ? ' The calendar file includes the date only because the show time is not confirmed.' : ''}</p>
+              </section>
+            )}
             <section className="rounded-3xl border border-line bg-surface p-6 shadow-xl shadow-black/5 sm:p-8">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
@@ -721,7 +761,7 @@ const EventDetailPage = ({ event, events }: Props) => {
                       </p>
                       <h2 className="text-xl font-semibold text-foreground">Welcome back</h2>
                       <p className="text-sm text-muted">
-                        Sign in to RSVP, save shows, and manage Pro pages for your artist, venue, or promoter series.
+                        Sign in to manage your account and contribute shows or public profiles. Save shows on this browser without signing in.
                       </p>
                     </div>
                     <LoginForm setAuthMode={switchAuthMode} />
@@ -734,7 +774,7 @@ const EventDetailPage = ({ event, events }: Props) => {
                       </p>
                       <h2 className="text-xl font-semibold text-foreground">Create an account</h2>
                       <p className="text-sm text-muted">
-                        Build your Pro page as an artist, venue, or promoter and see your shows featured.
+                        Create a free account to contribute shows or set up an artist, venue or promoter page.
                       </p>
                     </div>
                     <RegistrationForm setAuthMode={switchAuthMode} />
