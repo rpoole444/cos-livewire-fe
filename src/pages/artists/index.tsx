@@ -5,6 +5,7 @@ import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useAuth } from '@/context/AuthContext';
 import ProfileImage from '@/components/ProfileImage';
+import { directoryProfileHref } from '@/util/directoryProfileHref';
 import { COMMUNITY_ARTIST_ACCESS_LABEL, hasArtistProfileAccess, isCommunityArtistAccessActive } from '@/util/communityAccess';
 import {
   REGION_ALL,
@@ -52,6 +53,8 @@ export default function ArtistDirectoryPage({
 }: ArtistDirectoryPageProps = {}) {
   const [artists, setArtists] = useState<Artist[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRegion, setSelectedRegion] = useState<RegionFilterValue>(initialRegion);
   const [profileTypeFilter, setProfileTypeFilter] = useState<ProfileTypeFilter>(initialProfileType);
@@ -101,8 +104,8 @@ export default function ArtistDirectoryPage({
         pathname: '/artists',
         query: {
           ...router.query,
-          region: nextRegion === REGION_ALL ? undefined : nextRegion,
-          type: nextProfileType === 'all' ? undefined : nextProfileType,
+          region: nextRegion,
+          type: nextProfileType,
         },
       },
       undefined,
@@ -111,30 +114,39 @@ export default function ArtistDirectoryPage({
   };
 
   useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setLoadError(false);
     const fetchArtists = async () => {
       try {
         const res = await fetch(`${API_BASE_URL}/api/artists/public-list?include_gated=true`, {
           credentials: 'include',
+          signal: controller.signal,
         });
+        if (!res.ok) throw new Error('Directory request failed');
         const data = await res.json();
-        const list = Array.isArray(data) ? data : Array.isArray(data?.artists) ? data.artists : [];
-        setArtists(list);
+        const list = Array.isArray(data) ? data : Array.isArray(data?.artists) ? data.artists : null;
+        if (!list) throw new Error('Unexpected directory response');
+        if (!controller.signal.aborted) setArtists(list);
       } catch (err) {
+        if (controller.signal.aborted) return;
         console.error('Error fetching artists:', err);
+        setLoadError(true);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
 
-    fetchArtists();
-  }, [API_BASE_URL]);
+    void fetchArtists();
+    return () => controller.abort();
+  }, [API_BASE_URL, attempt]);
 
 
   return (
     <div className="min-h-screen bg-canvas text-foreground">
       <Head>
-        <title>Pro Directory – Alpine Groove Guide</title>
-        <meta name="description" content="Browse Alpine Pro pages for artists, venues, and promoters across Colorado" />
+        <title>Colorado Music Directory – Alpine Groove Guide</title>
+        <meta name="description" content="Find artists, venues, and promoters across Colorado’s Front Range" />
       </Head>
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 sm:py-10">
         <div className="rounded-3xl bg-gradient-to-br from-subtle via-surface to-subtle p-6 text-center shadow-2xl ring-1 ring-line">
@@ -146,22 +158,19 @@ export default function ArtistDirectoryPage({
           </p>
           {canCreateArtistPage ? (
             <div className="mt-4 flex flex-wrap justify-center gap-3">
-              <Link href="/artist-signup">
-                <button className="rounded-full border border-accent/40 bg-accent/10 px-5 py-2 text-sm font-semibold text-link transition hover:border-accent hover:bg-accent/10">
-                  {communityAccessActive ? 'Create a free artist page →' : 'Create an artist page →'}
-                </button>
+              <Link href="/artist-signup" className="rounded-full border border-accent/40 bg-accent/10 px-5 py-2 text-sm font-semibold text-link transition hover:border-accent">
+                {communityAccessActive ? 'Create a free artist page →' : 'Create an artist page →'}
               </Link>
-              <Link href="/venue-signup">
-                <button className="rounded-full border border-warning/50 bg-warning/10 px-5 py-2 text-sm font-semibold text-warning transition hover:border-warning/50 hover:bg-warning/10">
-                  Create a venue page →
-                </button>
+              <Link href="/venue-signup" className="rounded-full border border-warning/50 bg-warning/10 px-5 py-2 text-sm font-semibold text-warning transition hover:border-warning">
+                Create a venue page →
+              </Link>
+              <Link href="/artist-signup?type=promoter" className="rounded-full border border-line bg-subtle px-5 py-2 text-sm font-semibold text-link transition hover:border-accent">
+                Create a promoter page →
               </Link>
             </div>
           ) : (
-            <Link href="/upgrade">
-              <button className="mt-4 rounded-full border border-accent/40 bg-accent/10 px-5 py-2 text-sm font-semibold text-link transition hover:border-accent hover:bg-accent/10">
-                Put your artist, venue, or series on Alpine Pro →
-              </button>
+            <Link href="/artist-signup" className="mt-4 inline-block rounded-full border border-accent/40 bg-accent/10 px-5 py-2 text-sm font-semibold text-link transition hover:border-accent">
+              Create an artist, venue, or series page →
             </Link>
           )}
           {communityAccessActive && (
@@ -184,8 +193,8 @@ export default function ArtistDirectoryPage({
                   onClick={() => updateFilters(selectedRegion, filter.value)}
                   className={`rounded-2xl border px-4 py-3 text-left transition focus:outline-none focus:ring-2 focus:ring-emerald-400 ${
                     active
-                      ? 'border-emerald-400/70 bg-emerald-500/15 text-emerald-100'
-                      : 'border-slate-700 bg-slate-950/60 text-slate-300 hover:border-slate-500 hover:text-slate-50'
+                      ? 'border-accent bg-accent/15 text-foreground'
+                      : 'border-line bg-surface text-foreground hover:border-accent'
                   }`}
                 >
                   <span className="block text-sm font-semibold">{filter.label}</span>
@@ -222,20 +231,29 @@ export default function ArtistDirectoryPage({
         </div>
 
         {loading ? (
-          <p className="mt-6 text-muted">Loading artists...</p>
+          <p role="status" className="mt-6 text-muted">Loading directory…</p>
+        ) : loadError ? (
+          <div role="alert" className="mt-6 rounded-3xl border border-danger/50 bg-subtle p-6 text-center">
+            <p className="text-sm text-danger">The directory could not load right now.</p>
+            <button type="button" onClick={() => setAttempt(value => value + 1)} className="mt-4 rounded-full border border-line px-5 py-2 text-sm font-semibold text-foreground">Try again</button>
+          </div>
         ) : filteredArtists.length === 0 ? (
           <div className="mt-6 rounded-3xl border border-line bg-subtle p-6 text-center">
             <p className="text-sm text-foreground">
-              No Pro pages yet. Be the first to create a profile for your artist, venue, or promoter series.
+              No profiles match these filters. Try another name, type or region.
             </p>
-            <Link href="/artist-signup">
-              <button className="mt-4 rounded-full border border-accent/40 bg-accent/10 px-5 py-2 text-sm font-semibold text-link transition hover:border-accent hover:bg-accent/10">
-                Create Your Pro Page
-              </button>
-            </Link>
+            <button type="button" onClick={() => { setSearchQuery(''); updateFilters(REGION_ALL, 'all'); }} className="mt-4 rounded-full border border-accent/40 bg-accent/10 px-5 py-2 text-sm font-semibold text-link transition hover:border-accent">
+              Reset filters
+            </button>
           </div>
         ) : (
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-5">
+          <>
+          <p role="status" className="mt-6 text-sm text-muted">
+            {filteredArtists.length} {filteredArtists.length === 1 ? 'listing' : 'listings'}
+            {' · '}
+            {filteredArtists.filter(artist => artist.is_shell || artist.access_state === 'shell').length} unclaimed
+          </p>
+          <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-5">
             {filteredArtists.map((artist) => {
               const displayName = artist.display_name || 'Untitled Profile';
               const hasImage = Boolean(artist.profile_image);
@@ -254,12 +272,9 @@ export default function ArtistDirectoryPage({
               const isShell = Boolean(artist.is_shell || accessState === 'shell');
               const profileType = artist.profile_type || 'artist';
               const profileLabel = profileType.charAt(0).toUpperCase() + profileType.slice(1);
-              const cardClasses = `flex gap-4 rounded-3xl border p-4 text-left transition ${
-                isShell
-                  ? 'border-slate-800/80 bg-slate-900/60'
-                  : `transform hover:scale-[1.02] hover:border-emerald-400/70 hover:bg-slate-900 hover:shadow-emerald-500/25 ${
-                      isLocked ? 'border-amber-400/30 bg-slate-900/70' : 'border-slate-800/80 bg-slate-900/80'
-                    }`
+              const profileLink = directoryProfileHref(artist);
+              const cardClasses = `flex gap-4 rounded-3xl border p-4 text-left transition hover:border-accent focus-visible:ring-2 focus-visible:ring-accent ${
+                isLocked ? 'border-warning/40 bg-subtle' : 'border-line bg-surface'
               }`;
               const cardContent = (
                 <>
@@ -318,8 +333,7 @@ export default function ArtistDirectoryPage({
                     )}
                     {isShell && (
                       <p className="mt-2 text-xs leading-5 text-muted">
-                        This venue is listed from imported community calendars. The public profile will open after the
-                        venue is claimed or completed.
+                        Community calendar listing. The owner has not verified this profile yet; schedules may be incomplete.
                       </p>
                     )}
                     {profileType === 'venue' && (artist.venue_city || artist.venue_state) && (
@@ -339,11 +353,14 @@ export default function ArtistDirectoryPage({
                         ))}
                       </div>
                     )}
+                    {!profileLink.valid && (
+                      <p className="mt-2 text-xs text-muted">This profile’s link needs updating. You can still look for its shows.</p>
+                    )}
                     <div className="mt-auto flex flex-wrap items-center gap-3 pt-3">
                       <span
                         className={`text-xs ${isShell ? 'text-muted' : isLocked ? 'text-warning' : 'text-link'} flex items-center gap-1`}
                       >
-                        {isShell ? 'View unclaimed venue →' : isLocked ? '🔒 Profile locked' : 'View profile →'}
+                        {!profileLink.valid ? 'Search upcoming shows →' : isShell ? 'View unclaimed listing →' : isLocked ? '🔒 Profile locked' : 'View profile →'}
                       </span>
                     </div>
                   </div>
@@ -353,8 +370,8 @@ export default function ArtistDirectoryPage({
               return (
                 <Link
                   key={artist.slug}
-                  href={`/artists/${artist.slug}`}
-                  aria-label={isShell ? `View unclaimed venue listing for ${displayName}` : `View artist profile for ${displayName}`}
+                  href={profileLink.href}
+                  aria-label={!profileLink.valid ? `Search upcoming shows for ${displayName}` : isShell ? `View unclaimed ${profileType} listing for ${displayName}` : `View ${profileType} profile for ${displayName}`}
                   className={cardClasses}
                 >
                   {cardContent}
@@ -362,6 +379,7 @@ export default function ArtistDirectoryPage({
               );
             })}
           </div>
+          </>
         )}
       </main>
     </div>

@@ -1,49 +1,34 @@
 import Head from 'next/head';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
-import dayjs from 'dayjs';
-import { Event } from '@/interfaces/interfaces';
-import { buildPosterSvgPages, formatWeeklyEventLine, getWeeklyEvents } from '@/util/weeklyPoster';
+import { GetServerSideProps } from 'next';
+import { useMemo } from 'react';
+import { RegionFilterValue, getRegionLabel, normalizeRegionFilter } from '@/constants/regions';
+import { buildPosterSvgPages, formatWeeklyEventLine } from '@/util/weeklyPoster';
+import { resolveWeeklyStart, weeklyCalendarHref, weeklyGuideHref, weeklyPosterHref } from '@/util/weeklyRange';
+import { useWeeklyEvents } from '@/hooks/useWeeklyEvents';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
+type Props = { region: RegionFilterValue; date: string };
 
-const WeeklyPosterPage = () => {
-  const [events, setEvents] = useState<Event[]>([]);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const weekStart = dayjs().startOf('day');
-  const weekEnd = weekStart.add(7, 'day').endOf('day');
-
-  useEffect(() => {
-    const fetchEvents = async () => {
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/events`);
-        const data = await res.json().catch(() => []);
-        if (!res.ok) throw new Error(data?.message || 'Unable to load events.');
-        setEvents(Array.isArray(data) ? data.filter((event) => event.is_approved) : []);
-      } catch (error) {
-        console.error('Unable to load weekly poster events', error);
-        setStatusMessage('Unable to load this week’s events right now.');
-      }
-    };
-
-    fetchEvents();
-  }, []);
-
-  const weeklyEvents = useMemo(() => getWeeklyEvents(events, weekStart, weekEnd), [events, weekEnd, weekStart]);
-  const posterSvgs = useMemo(() => buildPosterSvgPages(weeklyEvents, weekStart, weekEnd), [weeklyEvents, weekEnd, weekStart]);
+const WeeklyPosterPage = ({ region, date }: Props) => {
+  const { events: weeklyEvents, status, start: weekStart, end: weekEnd, retry } = useWeeklyEvents(region, date);
+  const regionLabel = getRegionLabel(region);
+  const posterSvgs = useMemo(
+    () => weeklyEvents.length ? buildPosterSvgPages(weeklyEvents, weekStart, weekEnd, region) : [],
+    [weeklyEvents, weekEnd, weekStart, region],
+  );
 
   return (
     <>
       <Head>
-        <title>This Week in Live Music - Alpine Groove Guide</title>
+        <title>{`This Week in Live Music - ${regionLabel} - Alpine Groove Guide`}</title>
         <meta
           name="description"
-          content="A shareable weekly live music poster from Alpine Groove Guide."
+          content={`A shareable weekly live music poster for ${regionLabel} from Alpine Groove Guide.`}
         />
-        <meta property="og:title" content="This Week in Live Music - Alpine Groove Guide" />
-        <meta property="og:description" content="Front Range shows for the next seven days." />
+        <meta property="og:title" content={`This Week in Live Music - ${regionLabel} - Alpine Groove Guide`} />
+        <meta property="og:description" content={`${regionLabel} shows for ${weekStart.format('MMM D')} - ${weekEnd.format('MMM D')}.`} />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://app.alpinegrooveguide.com/weekly-poster" />
+        <meta property="og:url" content={`https://app.alpinegrooveguide.com${weeklyPosterHref(region, date)}`} />
         <meta property="og:image" content="https://app.alpinegrooveguide.com/alpine_groove_guide_favicon.png" />
         <meta name="twitter:card" content="summary_large_image" />
         <style>{`
@@ -53,6 +38,26 @@ const WeeklyPosterPage = () => {
             max-width: 100% !important;
             height: auto !important;
           }
+          @media print {
+            body * { visibility: hidden !important; }
+            #weekly-public-print, #weekly-public-print * { visibility: visible !important; }
+            #weekly-public-print {
+              position: absolute !important;
+              inset: 0 auto auto 0 !important;
+              width: 100% !important;
+              max-width: none !important;
+              margin: 0 !important;
+              padding: 0 !important;
+              display: block !important;
+            }
+            .weekly-poster-public {
+              break-after: page;
+              page-break-after: always;
+              box-shadow: none !important;
+            }
+            .weekly-poster-public:last-child { break-after: auto; page-break-after: auto; }
+            .weekly-poster-public svg { max-height: 95vh !important; }
+          }
         `}</style>
       </Head>
       <div className="min-h-screen bg-gray-950 px-4 py-8 text-slate-100 sm:px-6 sm:py-12">
@@ -61,29 +66,34 @@ const WeeklyPosterPage = () => {
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-amber-300">Shareable poster</p>
             <h1 className="mt-3 text-3xl font-semibold text-white sm:text-4xl">This Week in Live Music</h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">
-              Community-powered Front Range shows for {weekStart.format('MMM D')} - {weekEnd.format('MMM D')}.
+              Community-powered {regionLabel} shows for {weekStart.format('MMM D')} - {weekEnd.format('MMM D')}.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <Link href="/" className="rounded-full bg-amber-400 px-4 py-2 text-sm font-black text-slate-950 transition hover:bg-amber-300">
+              <Link href={weeklyCalendarHref(region, date)} className="rounded-full bg-amber-400 px-4 py-2 text-sm font-black text-slate-950 transition hover:bg-amber-300">
                 Open calendar
               </Link>
+              <Link href={weeklyGuideHref(region, date)} className="rounded-full border border-amber-300/60 px-4 py-2 text-sm font-semibold text-amber-100 transition hover:bg-amber-500/20">Back to weekly guide</Link>
+              {posterSvgs.length > 0 && (
+                <button type="button" onClick={() => window.print()} className="rounded-full border border-amber-300/60 px-4 py-2 text-sm font-semibold text-amber-100 transition hover:bg-amber-500/20">Print / Save PDF</button>
+              )}
               <Link href="/eventSubmission" className="rounded-full border border-emerald-300/60 px-4 py-2 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-500/20">
                 Submit a show
               </Link>
             </div>
           </header>
 
-          {statusMessage && (
-            <p className="rounded-2xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
-              {statusMessage}
-            </p>
-          )}
-
           <section className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
             <div className="rounded-3xl border border-slate-800 bg-slate-950/70 p-5 sm:p-6">
-              <h2 className="text-lg font-semibold text-white">{weeklyEvents.length} shows this week</h2>
+              <h2 className="text-lg font-semibold text-white">{status === 'loading' ? 'Loading shows…' : status === 'error' ? 'Shows unavailable' : `${weeklyEvents.length} ${weeklyEvents.length === 1 ? 'show' : 'shows'} this week`}</h2>
               <div className="mt-4 max-h-[520px] space-y-3 overflow-y-auto pr-1">
-                {weeklyEvents.length ? weeklyEvents.map((event) => (
+                {status === 'loading' ? (
+                  <p role="status" className="text-sm text-slate-400">Loading the weekly poster…</p>
+                ) : status === 'error' ? (
+                  <div role="alert" className="space-y-3 text-sm text-rose-200">
+                    <p>Unable to load this week’s events right now.</p>
+                    <button type="button" className="rounded-xl border border-rose-400/50 px-4 py-2 font-bold" onClick={retry}>Try again</button>
+                  </div>
+                ) : weeklyEvents.length ? weeklyEvents.map((event) => (
                   <Link
                     key={event.id}
                     href={`/eventRouter/${event.slug}`}
@@ -93,13 +103,16 @@ const WeeklyPosterPage = () => {
                     <p className="mt-1 text-slate-400">{formatWeeklyEventLine(event)}</p>
                   </Link>
                 )) : (
-                  <p className="text-sm text-slate-400">No approved events found for the next seven days.</p>
+                  <p className="text-sm text-slate-400">No approved events found for this region during the selected week.</p>
                 )}
               </div>
             </div>
 
             <div className="rounded-3xl border border-amber-500/30 bg-black/50 p-3 sm:p-5">
-              <div className="mx-auto flex w-full max-w-full flex-col gap-6 sm:max-w-[620px]">
+              <div id="weekly-public-print" className="mx-auto flex w-full max-w-full flex-col gap-6 sm:max-w-[620px]">
+                {status === 'loading' && <p className="text-sm text-slate-400">Preparing poster…</p>}
+                {status === 'error' && <p className="text-sm text-slate-400">Poster unavailable until events load.</p>}
+                {status === 'ready' && !weeklyEvents.length && <p className="text-sm text-slate-400">No shows to print for this region and week.</p>}
                 {posterSvgs.map((posterSvg, index) => (
                   <div
                     key={index}
@@ -115,5 +128,12 @@ const WeeklyPosterPage = () => {
     </>
   );
 };
+
+export const getServerSideProps: GetServerSideProps<Props> = async ({ query }) => ({
+  props: {
+    region: normalizeRegionFilter(Array.isArray(query.region) ? query.region[0] : query.region),
+    date: resolveWeeklyStart(query.date),
+  },
+});
 
 export default WeeklyPosterPage;

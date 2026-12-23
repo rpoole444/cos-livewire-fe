@@ -10,6 +10,7 @@ const primaryLinks = [
   { href: "/", label: "Events" },
   { href: "/this-week", label: "This week" },
   { href: "/artists", label: "Directory" },
+  { href: "/saved", label: "Saved" },
 ];
 const secondaryLinks = [
   { href: "/for-artists", label: "For artists" },
@@ -55,7 +56,7 @@ const SiteHeader = () => {
     const pointer = (e: MouseEvent) => {
       if (!contributorRef.current?.contains(e.target as Node)) setContributorOpen(false);
     };
-    const media = window.matchMedia('(min-width: 1024px)');
+    const media = window.matchMedia('(min-width: 1120px)');
     const resize = () => closeMenus();
     document.addEventListener('keydown', key);
     document.addEventListener('click', pointer);
@@ -99,7 +100,7 @@ const SiteHeader = () => {
             <span className="block text-[10px] text-muted sm:text-xs">Colorado live music</span>
           </span>
         </Link>
-        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex xl:gap-4">
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 min-[1120px]:flex xl:gap-4">
           {primaryLinks.map(({ href, label }) => navLink(href, label))}
           <div ref={contributorRef} className="relative">
             <button ref={contributorButton} type="button" aria-expanded={contributorOpen} aria-controls="agg-contributor-menu" onClick={() => setContributorOpen(prev => !prev)}
@@ -113,15 +114,15 @@ const SiteHeader = () => {
         </nav>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <ThemeSelect />
-          <div className="hidden lg:block">{authLinks()}</div>
-          <button type="button" ref={mobileButton} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-line text-foreground lg:hidden"
+          <div className="hidden min-[1120px]:block">{authLinks()}</div>
+          <button type="button" ref={mobileButton} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-line text-foreground min-[1120px]:hidden"
             aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="agg-mobile-navigation" onClick={() => setMenuOpen(prev => !prev)}>
             {menuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
       </div>
       {menuOpen && (
-        <div id="agg-mobile-navigation" className="border-t border-line bg-surface px-4 py-4 lg:hidden">
+        <div id="agg-mobile-navigation" className="border-t border-line bg-surface px-4 py-4 min-[1120px]:hidden">
           <nav aria-label="Main navigation" className="flex flex-col gap-1">
             {[...primaryLinks, ...secondaryLinks].map(({ href,label }) => navLink(href,label,true))}
           </nav>

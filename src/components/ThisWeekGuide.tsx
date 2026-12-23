@@ -1,65 +1,28 @@
 import Head from 'next/head';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
-import dayjs from 'dayjs';
-import { Event } from '@/interfaces/interfaces';
-import { REGION_ALL, REGION_FILTER_OPTIONS, RegionFilterValue, getRegionLabel, normalizeRegionFilter } from '@/constants/regions';
-import { buildPosterSvgPages, formatWeeklyEventLine, getWeeklyEvents } from '@/util/weeklyPoster';
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
+import { useMemo } from 'react';
+import { REGION_ALL, REGION_FILTER_OPTIONS, RegionFilterValue, getRegionLabel } from '@/constants/regions';
+import { buildPosterSvgPages, formatWeeklyEventLine } from '@/util/weeklyPoster';
+import { weeklyCalendarHref, weeklyGuideHref, weeklyPosterHref } from '@/util/weeklyRange';
+import { useWeeklyEvents } from '@/hooks/useWeeklyEvents';
 
 type ThisWeekGuideProps = {
   initialRegion?: RegionFilterValue;
+  date: string;
 };
 
-const selectedRegionHref = (region: RegionFilterValue) => (
-  region === REGION_ALL ? '/this-week' : `/this-week/${region}`
-);
-
-const ThisWeekGuide = ({ initialRegion = REGION_ALL }: ThisWeekGuideProps) => {
-  const [events, setEvents] = useState<Event[]>([]);
-  const [region, setRegion] = useState<RegionFilterValue>(normalizeRegionFilter(initialRegion));
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const weekStart = useMemo(() => dayjs().startOf('day'), []);
-  const weekEnd = useMemo(() => weekStart.add(7, 'day').endOf('day'), [weekStart]);
-
-  useEffect(() => {
-    const fetchEvents = async () => {
-      try {
-        const params = new URLSearchParams({
-          from: weekStart.format('YYYY-MM-DD'),
-          to: weekEnd.format('YYYY-MM-DD'),
-          limit: '500',
-        });
-        const res = await fetch(`${API_BASE_URL}/api/events?${params.toString()}`);
-        const data = await res.json().catch(() => []);
-        if (!res.ok) throw new Error(data?.message || 'Unable to load events.');
-        setEvents(Array.isArray(data) ? data.filter((event) => event.is_approved) : []);
-      } catch (error) {
-        console.error('Unable to load this week guide events', error);
-        setStatusMessage('Unable to load this week’s events right now.');
-      }
-    };
-
-    fetchEvents();
-  }, [weekEnd, weekStart]);
-
-  const weeklyEvents = useMemo(() => {
-    const filtered = region === REGION_ALL
-      ? events
-      : events.filter((event) => event.region === region);
-    return getWeeklyEvents(filtered, weekStart, weekEnd);
-  }, [events, region, weekEnd, weekStart]);
-
+const ThisWeekGuide = ({ initialRegion: region = REGION_ALL, date }: ThisWeekGuideProps) => {
+  const { events: weeklyEvents, status, start: weekStart, end: weekEnd, retry } = useWeeklyEvents(region, date);
   const topPicks = useMemo(
     () => weeklyEvents.filter((event) => Boolean((event as any).is_featured)).slice(0, 6),
     [weeklyEvents],
   );
   const posterSvgs = useMemo(
-    () => buildPosterSvgPages(weeklyEvents, weekStart, weekEnd).slice(0, 1),
-    [weeklyEvents, weekEnd, weekStart],
+    () => weeklyEvents.length ? buildPosterSvgPages(weeklyEvents, weekStart, weekEnd, region).slice(0, 1) : [],
+    [weeklyEvents, weekEnd, weekStart, region],
   );
-  const titleRegion = region === REGION_ALL ? 'Colorado' : getRegionLabel(region);
+  const titleRegion = getRegionLabel(region);
+  const canonicalPath = region === REGION_ALL ? '/this-week' : `/this-week/${region}`;
   const pageTitle = `This Week in Live Music - ${titleRegion} - Alpine Groove Guide`;
 
   return (
@@ -73,10 +36,10 @@ const ThisWeekGuide = ({ initialRegion = REGION_ALL }: ThisWeekGuideProps) => {
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={`This week’s live music guide for ${titleRegion}.`} />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content={`https://app.alpinegrooveguide.com${selectedRegionHref(region)}`} />
+        <meta property="og:url" content={`https://app.alpinegrooveguide.com${canonicalPath}`} />
         <meta property="og:image" content="https://app.alpinegrooveguide.com/alpine_groove_guide_favicon.png" />
         <meta name="twitter:card" content="summary_large_image" />
-        <link rel="canonical" href={`https://app.alpinegrooveguide.com${selectedRegionHref(region)}`} />
+        <link rel="canonical" href={`https://app.alpinegrooveguide.com${canonicalPath}`} />
         <style>{`
           .this-week-poster svg {
             display: block;
@@ -87,7 +50,7 @@ const ThisWeekGuide = ({ initialRegion = REGION_ALL }: ThisWeekGuideProps) => {
         `}</style>
       </Head>
 
-      <div className="min-h-screen bg-[#050806] px-4 py-8 text-foreground sm:px-6 sm:py-12">
+      <div className="min-h-screen bg-canvas px-4 py-8 text-foreground sm:px-6 sm:py-12">
         <main className="mx-auto max-w-6xl space-y-8">
           <header className="overflow-hidden rounded-3xl border border-accent/40 bg-gradient-to-br from-subtle via-surface to-surface p-6 shadow-2xl shadow-black/5 sm:p-8">
             <p className="text-xs font-black uppercase tracking-[0.35em] text-link">This week</p>
@@ -101,13 +64,13 @@ const ThisWeekGuide = ({ initialRegion = REGION_ALL }: ThisWeekGuideProps) => {
                 </p>
               </div>
               <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
-                <Link href="/" className="rounded-xl bg-accent px-4 py-3 text-center text-sm font-black uppercase tracking-wider text-accent-contrast transition hover:bg-accent">
+                <Link href={weeklyCalendarHref(region, date)} className="rounded-xl bg-accent px-4 py-3 text-center text-sm font-black uppercase tracking-wider text-accent-contrast transition hover:bg-accent">
                   Open full calendar
                 </Link>
                 <Link href="/eventSubmission" className="rounded-xl border border-accent/40 px-4 py-3 text-center text-sm font-bold text-link transition hover:bg-accent/10">
                   Submit a show
                 </Link>
-                <Link href="/weekly-poster" className="rounded-xl border border-copper/70 px-4 py-3 text-center text-sm font-bold text-foreground transition hover:bg-copper/15">
+                <Link href={weeklyPosterHref(region, date)} className="rounded-xl border border-copper/70 px-4 py-3 text-center text-sm font-bold text-foreground transition hover:bg-copper/15">
                   View poster pages
                 </Link>
               </div>
@@ -122,12 +85,12 @@ const ThisWeekGuide = ({ initialRegion = REGION_ALL }: ThisWeekGuideProps) => {
                 return (
                   <Link
                     key={option.slug}
-                    href={selectedRegionHref(option.slug)}
-                    onClick={() => setRegion(option.slug)}
+                    href={weeklyGuideHref(option.slug, date)}
+                    aria-current={active ? 'page' : undefined}
                     className={`whitespace-nowrap rounded-full border px-4 py-2 text-sm font-bold transition ${
                       active
                         ? 'border-accent bg-accent text-accent-contrast'
-                        : 'border-slate-700 bg-slate-900/70 text-slate-200 hover:border-emerald-300'
+                        : 'border-line bg-subtle text-foreground hover:border-accent'
                     }`}
                   >
                     {option.label}
@@ -137,11 +100,6 @@ const ThisWeekGuide = ({ initialRegion = REGION_ALL }: ThisWeekGuideProps) => {
             </div>
           </section>
 
-          {statusMessage && (
-            <p className="rounded-2xl border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-danger">
-              {statusMessage}
-            </p>
-          )}
 
           <section className="grid gap-6 lg:grid-cols-[1fr_360px]">
             <div className="space-y-6">
@@ -163,14 +121,21 @@ const ThisWeekGuide = ({ initialRegion = REGION_ALL }: ThisWeekGuideProps) => {
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                   <div>
                     <p className="text-xs font-black uppercase tracking-[0.25em] text-link">Full weekly guide</p>
-                    <h2 className="mt-2 text-2xl font-bold text-foreground">{weeklyEvents.length} shows this week</h2>
+                    <h2 className="mt-2 text-2xl font-bold text-foreground">{status === 'loading' ? 'Loading shows…' : status === 'error' ? 'Shows unavailable' : `${weeklyEvents.length} ${weeklyEvents.length === 1 ? 'show' : 'shows'} this week`}</h2>
                   </div>
                   <Link href="/for-artists" className="text-sm font-bold text-link hover:text-link">
                     Artists: claim and improve listings →
                   </Link>
                 </div>
-                <div className="mt-5 divide-y divide-slate-800">
-                  {weeklyEvents.length ? weeklyEvents.map((event) => (
+                <div className="mt-5 divide-y divide-line">
+                  {status === 'loading' ? (
+                    <p role="status" className="py-8 text-sm text-muted">Loading the weekly guide…</p>
+                  ) : status === 'error' ? (
+                    <div role="alert" className="space-y-3 py-8 text-sm text-danger">
+                      <p>Unable to load this week’s events right now.</p>
+                      <button type="button" onClick={retry} className="rounded-xl border border-danger/50 px-4 py-2 font-bold">Try again</button>
+                    </div>
+                  ) : weeklyEvents.length ? weeklyEvents.map((event) => (
                     <Link
                       key={event.id}
                       href={`/eventRouter/${event.slug}`}
@@ -192,11 +157,14 @@ const ThisWeekGuide = ({ initialRegion = REGION_ALL }: ThisWeekGuideProps) => {
               <section className="rounded-3xl border border-warning/50 bg-surface p-3 sm:p-4">
                 <p className="mb-3 px-1 text-xs font-black uppercase tracking-[0.25em] text-warning">Share poster</p>
                 <div className="this-week-poster overflow-hidden rounded-2xl">
+                  {status === 'loading' && <p className="py-4 text-sm text-muted">Preparing poster…</p>}
+                  {status === 'error' && <p className="py-4 text-sm text-muted">Poster unavailable until events load.</p>}
+                  {status === 'ready' && !weeklyEvents.length && <p className="py-4 text-sm text-muted">No shows to print for this region and week.</p>}
                   {posterSvgs.map((posterSvg, index) => (
                     <div key={index} dangerouslySetInnerHTML={{ __html: posterSvg }} />
                   ))}
                 </div>
-                <Link href="/weekly-poster" className="mt-4 block rounded-xl border border-warning/50 px-4 py-3 text-center text-sm font-bold text-warning transition hover:bg-warning/10">
+                <Link href={weeklyPosterHref(region, date)} className="mt-4 block rounded-xl border border-warning/50 px-4 py-3 text-center text-sm font-bold text-warning transition hover:bg-warning/10">
                   Open printable poster pages
                 </Link>
               </section>

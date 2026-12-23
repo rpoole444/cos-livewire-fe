@@ -6,9 +6,10 @@ import Image from "next/image";
 import Link from "next/link";
 import TrialBanner from '@/components/TrialBanner';
 import { isTrialActive } from '@/util/isTrialActive';
-import SupportTipSection from '@/components/SupportTipSection';
-import { COMMUNITY_ARTIST_ACCESS_LABEL, hasArtistProfileAccess, isCommunityArtistAccessActive } from '@/util/communityAccess';
+import { hasArtistProfileAccess, isCommunityArtistAccessActive } from '@/util/communityAccess';
 import { getMyEventClaims } from '@/lib/api';
+import { authPageHref } from '@/util/authRedirect';
+import NewsletterPreferences from "@/components/NewsletterPreferences";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -51,6 +52,14 @@ type EventClaimStatus = {
   reviewed_at?: string | null;
 };
 
+type ProfileClaimStatus = {
+  id: number;
+  profile_slug: string;
+  profile_name: string;
+  status: "pending" | "approved" | "declined";
+  admin_notes?: string | null;
+};
+
 const UserProfile: React.FC = () => {
   const { user, loading, updateUser, refreshSession } = useAuth();
   const router = useRouter();
@@ -70,15 +79,10 @@ const UserProfile: React.FC = () => {
   const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [profilePicture, setProfilePicture] = useState("");
-  const [artistImage, setArtistImage] = useState<string | null>(null);
   const [hasArtistProfile, setHasArtistProfile] = useState(false);
-  const [artistSlug, setArtistSlug] = useState("");
-  const [artistDisplayName, setArtistDisplayName] = useState("");
-  const [profileType, setProfileType] = useState<'artist' | 'venue' | 'promoter'>('artist');
   const [ownedProfiles, setOwnedProfiles] = useState<OwnedProfile[]>([]);
   const [deletedProfiles, setDeletedProfiles] = useState<OwnedProfile[]>([]);
   const [canRestoreProfile, setCanRestoreProfile] = useState(false);
-  const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [showSuccessToast, setShowSuccessToast] = useState(false);
   const [showApprovalToast, setShowApprovalToast] = useState(false);
   const [showTrialToast, setShowTrialToast] = useState(false);
@@ -89,9 +93,11 @@ const UserProfile: React.FC = () => {
   const [inviteMessage, setInviteMessage] = useState<string>("");
   const [eventClaims, setEventClaims] = useState<EventClaimStatus[]>([]);
   const [eventClaimsError, setEventClaimsError] = useState("");
+  const [profileClaims, setProfileClaims] = useState<ProfileClaimStatus[]>([]);
+  const [profileClaimsError, setProfileClaimsError] = useState("");
+  const [musicPagesError, setMusicPagesError] = useState("");
   const approvalRef = useRef<boolean | null>(null);
   const refetchedOnce = useRef(false);
-  const accountSectionRef = useRef<HTMLDivElement | null>(null);
   const resetAlertRef = useRef<HTMLDivElement | null>(null);
  const [hasRefetched, setHasRefetched] = useState(false);
 
@@ -102,27 +108,18 @@ const canUseArtistAccess = hasArtistProfileAccess(user);
 const canUseProFeatures = isProActive;
 const proCancelledAt = user?.pro_cancelled_at ? new Date(user.pro_cancelled_at) : null;
   const [isApproved, setIsApproved] = useState<boolean | null>(null);
+const nameFromAccount = [user?.first_name, user?.last_name].filter(Boolean).join(" ").trim();
 const rawDisplayName = (user?.display_name ?? user?.displayName ?? "").trim();
-const normalizedDisplayName = rawDisplayName.toLowerCase();
-const normalizedEmail = (user?.email ?? "").trim().toLowerCase();
-const isDefaultDisplayName = normalizedDisplayName !== "" && normalizedDisplayName === normalizedEmail;
-const needsProfileSetup = rawDisplayName.length === 0 || isDefaultDisplayName;
-const displayNameMissing = needsProfileSetup;
-const profileHeadingName = user?.displayName || user?.display_name || user?.email || "Your Profile";
-const pageTitle = profileHeadingName
-  ? `${profileHeadingName} – Alpine Pro Dashboard`
-  : "Alpine Pro Dashboard – Alpine Groove Guide";
-const avatarSource = artistImage || profilePicture || null;
-const avatarInitial = (artistDisplayName || profileHeadingName)?.charAt(0)?.toUpperCase() || "?";
-const [artistCardDismissed, setArtistCardDismissed] = useState(false);
-const canShowArtistWelcome = !needsProfileSetup && !hasArtistProfile && !isEditing && !artistCardDismissed;
+const profileHeadingName = rawDisplayName || nameFromAccount || "Your account";
+const pageTitle = "My account – Alpine Groove Guide";
+const avatarSource = profilePicture || null;
+const avatarInitial = profileHeadingName.charAt(0).toUpperCase() || "?";
 const shouldShowTrialBanner = !canUseProFeatures && trialActive;
 const shouldShowCancelBanner = canUseProFeatures && !!proCancelledAt;
 const hadProBefore = !!user?.pro_cancelled_at;
 const cancellationCompleted = !!proCancelledAt && !canUseProFeatures;
 const shouldShowManageBilling = canUseProFeatures || hadProBefore;
 const isPublicLocked = hasArtistProfile && !canUseArtistAccess;
-const profileTypeLabel = profileType === 'venue' ? 'Venue' : profileType === 'promoter' ? 'Promoter' : 'Artist';
 const trialEndDate = user?.trial_ends_at ? new Date(user.trial_ends_at).toLocaleDateString() : null;
 const isAdminUser = Boolean(user?.is_admin);
 
@@ -233,9 +230,6 @@ const getClaimStatusCopy = (status: EventClaimStatus["status"]) => {
       setOwnedProfiles([]);
       setDeletedProfiles([]);
       setHasArtistProfile(false);
-      setArtistSlug("");
-      setArtistDisplayName("");
-      setProfileType('artist');
       setIsApproved(null);
       setCanRestoreProfile(false);
       setRestoreError("");
@@ -252,10 +246,6 @@ const getClaimStatusCopy = (status: EventClaimStatus["status"]) => {
     setOwnedProfiles(activeProfiles);
     setDeletedProfiles(removedProfiles);
     setHasArtistProfile(hasActiveArtist);
-    setArtistSlug(hasActiveArtist ? primaryProfile.slug || "" : "");
-    setArtistDisplayName(hasActiveArtist ? primaryProfile.display_name || "" : "");
-    setProfileType(hasActiveArtist ? primaryProfile.profile_type || 'artist' : 'artist');
-    setArtistImage(hasActiveArtist ? primaryProfile.profile_image || null : null);
 
     setIsApproved(
       hasActiveArtist
@@ -277,13 +267,13 @@ const getClaimStatusCopy = (status: EventClaimStatus["status"]) => {
     if (!user?.id) return null;
 
     try {
+      setMusicPagesError("");
       const res = await fetch(`${API_BASE_URL}/api/artists/mine`, {
         credentials: 'include',
       });
 
       if (!res.ok) {
-        console.error('Artist /mine fetch error:', res.status);
-        return { artist: null, deletedArtist: null, canRestore: false };
+        throw new Error("Unable to load your music pages right now.");
       }
 
       const data = await res.json().catch(() => null);
@@ -296,7 +286,8 @@ const getClaimStatusCopy = (status: EventClaimStatus["status"]) => {
       return { artist, profiles, deletedArtist, deletedProfiles, canRestore: canRestoreFlag };
     } catch (err) {
       console.error('Artist /mine fetch failed:', err);
-      return { artist: null, deletedArtist: null, canRestore: false };
+      setMusicPagesError("Unable to load your music pages right now. Reload this page to try again.");
+      return null;
     }
   }, [user?.id]);
 
@@ -314,6 +305,31 @@ const getClaimStatusCopy = (status: EventClaimStatus["status"]) => {
       console.error("Unable to load event claims", error);
       setEventClaimsError("Unable to load event claim status right now.");
     }
+  }, [user?.id]);
+
+  // Profile ownership claims are a separate workflow from event claims.
+  // The new route may not be deployed yet; a 404 simply hides the panel.
+  useEffect(() => {
+    let cancelled = false;
+    setProfileClaims([]);
+    setProfileClaimsError("");
+    if (!user?.id) return;
+    const load = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/artists/profile-claims/mine`, {
+          credentials: "include",
+          cache: "no-store",
+        });
+        if (response.status === 404) return;
+        if (!response.ok) throw new Error("Profile claims unavailable");
+        const claims = await response.json();
+        if (!cancelled && Array.isArray(claims)) setProfileClaims(claims);
+      } catch {
+        if (!cancelled) setProfileClaimsError("Unable to load your profile claim status right now.");
+      }
+    };
+    void load();
+    return () => { cancelled = true; };
   }, [user?.id]);
 
   // Refresh auth/session info once per mount (and surface Stripe toasts if query flags exist)
@@ -363,7 +379,7 @@ const getClaimStatusCopy = (status: EventClaimStatus["status"]) => {
   useEffect(() => {
     if (user) {
       setEmail(user.email || "");
-      setDisplayName(user.displayName || "");
+      setDisplayName(user.displayName || user.display_name || [user.first_name, user.last_name].filter(Boolean).join(" "));
       setDescription(user.user_description || "");
       setGenres(Array.isArray(user.top_music_genres) ? user.top_music_genres : []);
       setProfilePicture(user.profile_picture || "");
@@ -371,10 +387,10 @@ const getClaimStatusCopy = (status: EventClaimStatus["status"]) => {
   }, [user]);
 
   useEffect(() => {
-    if (user && displayNameMissing) {
-      setIsEditing(true);
+    if (routerReady && !loading && hasRefetched && !user) {
+      void router.replace(authPageHref("login", router.asPath));
     }
-  }, [user, displayNameMissing]);
+  }, [routerReady, loading, hasRefetched, user, router]);
 
   // Check for associated artist profile
  useEffect(() => {
@@ -502,7 +518,8 @@ const getClaimStatusCopy = (status: EventClaimStatus["status"]) => {
         credentials: "include",
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || "Profile could not be updated.");
       updateUser({
         ...user,
         email,
@@ -517,7 +534,7 @@ const getClaimStatusCopy = (status: EventClaimStatus["status"]) => {
       setIsEditing(false);
     } catch (err) {
       console.error(err);
-      setMessage("Error updating profile.");
+      setFormError(err instanceof Error ? err.message : "Error updating profile.");
     }
   };
 
@@ -554,25 +571,6 @@ const getClaimStatusCopy = (status: EventClaimStatus["status"]) => {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) setFile(e.target.files[0]);
-  };
-
-  const handleDonate = async (mode: 'payment' | 'subscription') => {
-    setCheckoutLoading(true);
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/payments/create-tip-session`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: user?.email, amount: 7, mode }),
-        credentials: 'include',
-      });
-      const data = await res.json();
-      if (data.url) window.location.href = data.url;
-    } catch (err) {
-      console.error("Stripe session error", err);
-      setMessage("Something went wrong. Please try again.");
-    } finally {
-      setCheckoutLoading(false);
-    }
   };
 
   const handleRestoreProfile = async (profileId?: number) => {
@@ -617,10 +615,6 @@ const gotoCreateProfile = () => router.push('/artist-signup?from=profile');
 const gotoCreateVenueProfile = () => router.push('/venue-signup?from=profile');
 const gotoCreatePromoterProfile = () => router.push('/artist-signup?type=promoter&from=profile');
 const gotoSubmitEvent = () => router.push('/eventSubmission');
-const startAccountSetup = () => {
-  setIsEditing(true);
-  accountSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-};
 const inputFieldClasses =
   "w-full rounded-lg border border-slate-700/80 bg-slate-900/70 px-3 py-2.5 text-sm text-slate-100 focus:border-emerald-400/80 focus:outline-none focus:ring-2 focus:ring-emerald-400/70";
 const textareaClasses =
@@ -632,7 +626,7 @@ const textareaClasses =
   }
 
   if (!user) {
-    return <div className="text-white text-center mt-20">Redirecting...</div>;
+    return <div className="text-white text-center mt-20">Redirecting to sign in… <Link href={authPageHref("login", router.asPath)} className="underline">Sign in</Link></div>;
   }
 
   return (
@@ -658,12 +652,11 @@ const textareaClasses =
             ✅ Welcome! Your 30-day free trial of Alpine Pro is active.
           </div>
         )}
-        {communityAccessActive && (
-          <div className="rounded-lg border border-emerald-400/60 bg-emerald-500/10 px-4 py-2 text-center text-sm text-emerald-200">
-            {COMMUNITY_ARTIST_ACCESS_LABEL}. Paid Alpine Pro support remains optional.
+        {query.submitted === "true" && (
+          <div role="status" className="rounded-lg border border-emerald-400/60 bg-emerald-500/10 px-4 py-2 text-center text-sm text-emerald-200">
+            Your music page was submitted for review. You can track it below.
           </div>
         )}
-
         <section className="rounded-3xl border border-slate-800/80 bg-slate-950/70 p-6 shadow-xl shadow-black/30 sm:p-8">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
@@ -681,7 +674,7 @@ const textareaClasses =
                 </div>
               )}
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.28em] text-slate-400">Profile</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.28em] text-slate-400">My account</p>
                 <h1 className="text-2xl font-semibold text-white sm:text-3xl">{profileHeadingName}</h1>
                 <p className="text-sm text-slate-400">{user.email}</p>
               </div>
@@ -698,35 +691,31 @@ const textareaClasses =
               ) : null}
             </div>
           </div>
-          {needsProfileSetup && (
-            <div className="mt-6 rounded-2xl border border-amber-400/40 bg-amber-500/10 p-4 text-sm text-amber-100">
-              <h2 className="text-lg font-semibold text-white">Finish your account profile</h2>
-              <p className="mt-1 text-slate-100">
-                Add a display name, short bio, and your favorite genres so venues know who you are.
-              </p>
-              <button
-                onClick={startAccountSetup}
-                className="mt-4 inline-flex items-center justify-center rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-500/40 transition hover:-translate-y-[1px] hover:bg-emerald-400 active:translate-y-0"
-              >
-                Set up my profile
-              </button>
-            </div>
+          <p className="mt-5 text-sm leading-6 text-slate-300">
+            Your account is private. Explore Colorado’s music scene or share a show with the community. Making a public music page is entirely optional.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link href="/" className="rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400">Find live music</Link>
+            <Link href="/saved" className="rounded-lg border border-emerald-400/50 bg-emerald-500/10 px-4 py-2.5 text-sm font-semibold text-emerald-100 hover:bg-emerald-500/20">Saved shows &amp; follows</Link>
+            <Link href="/this-week" className="rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:bg-slate-800/60">This week’s guide</Link>
+          </div>
+          <p className="mt-2 text-xs text-slate-400">Saved shows and follows stay on this device; they don’t sync to an account yet.</p>
+          {(hasArtistProfile || profileClaims.length > 0 || eventClaims.length > 0) && (
+            <Link href="#public-music-pages" className="mt-4 inline-block text-sm font-semibold text-emerald-200 underline">Manage my music pages &amp; claims ↓</Link>
           )}
         </section>
 
+        <NewsletterPreferences />
+
         <section
-          ref={accountSectionRef}
           className="rounded-3xl border border-slate-800/80 bg-slate-950/70 p-6 shadow-xl shadow-black/30 space-y-6 sm:p-8"
         >
           <div className="flex flex-col gap-1">
             <p className="text-xs uppercase tracking-wide text-slate-500">My Account</p>
-            <h2 className="text-2xl font-semibold text-white">Your Profile</h2>
+            <h2 className="text-2xl font-semibold text-white">Account settings</h2>
             <p className="text-slate-300 text-sm">
-              Update your basic info – this appears on submissions and messages from Alpine Groove Guide.
+              Edit your personal details and favorite genres. These are separate from your public music pages.
             </p>
-            {needsProfileSetup && (
-              <span className="text-sm text-emerald-200 font-semibold">Step 1: Set up your profile</span>
-            )}
           </div>
 
           {(resetSuccessMessage || resetErrorMessage) && (
@@ -769,12 +758,14 @@ const textareaClasses =
                     <input
                       type="email"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className={`mt-1 ${inputFieldClasses}`}
+                      readOnly
+                      className={`mt-1 ${inputFieldClasses} opacity-80`}
+                      aria-describedby="account-email-help"
                     />
+                    <span id="account-email-help" className="mt-1 block text-xs font-normal text-slate-400">Your sign-in email can’t be changed here yet.</span>
                   </label>
                   <label className="mb-4 block text-sm font-semibold text-slate-300">
-                    Display Name
+                    Your name
                     <input
                       type="text"
                       value={displayName}
@@ -791,7 +782,7 @@ const textareaClasses =
                       rows={4}
                     />
                   </label>
-                  <p className="mb-2 text-sm font-semibold text-slate-300">🎶 Favorite Genres (pick up to 3)</p>
+                  <p className="mb-2 text-sm font-semibold text-slate-300">Favorite music genres (optional, up to 3)</p>
                   <div className="mb-4 grid grid-cols-2 gap-2 text-sm text-slate-200 sm:grid-cols-3">
                     {genresList.map((genre) => (
                       <label key={genre} className="flex items-center gap-2 rounded-lg border border-slate-700/70 bg-slate-900/60 px-2 py-1">
@@ -826,7 +817,7 @@ const textareaClasses =
                         </span>
                       ))
                     ) : (
-                      <span className="text-sm text-slate-500">No genres selected</span>
+                      <span className="text-sm text-slate-500">Choose your favorite genres whenever you like.</span>
                     )}
                   </div>
                 </>
@@ -834,7 +825,16 @@ const textareaClasses =
 
               <div className="mt-4 flex flex-col gap-2">
                 <button
-                  onClick={() => setIsEditing(!isEditing)}
+                  onClick={() => {
+                    if (isEditing) {
+                      setDisplayName(user.displayName || user.display_name || nameFromAccount);
+                      setDescription(user.user_description || "");
+                      setGenres(Array.isArray(user.top_music_genres) ? user.top_music_genres : []);
+                      setFile(null);
+                      setFormError("");
+                    }
+                    setIsEditing(!isEditing);
+                  }}
                   className={`inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold ${
                     isEditing
                       ? "border border-slate-700 text-slate-200 hover:bg-slate-800/60"
@@ -852,7 +852,7 @@ const textareaClasses =
                   </button>
                 )}
                 {formError && (
-                  <div className="mt-2 rounded-lg border border-rose-500/60 bg-rose-950/40 px-3 py-2 text-xs text-rose-100">
+                  <div role="alert" className="mt-2 rounded-lg border border-rose-500/60 bg-rose-950/40 px-3 py-2 text-xs text-rose-100">
                     {formError}
                   </div>
                 )}
@@ -904,10 +904,10 @@ const textareaClasses =
 
         <section className="rounded-3xl border border-slate-800/80 bg-slate-950/70 p-6 shadow-xl shadow-black/30 sm:p-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-slate-500">Get Started</p>
-            <h2 className="mt-1 text-2xl font-semibold text-white">Your login account is private. Public pages are separate.</h2>
+            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-slate-500">For artists, venues &amp; promoters</p>
+            <h2 className="mt-1 text-2xl font-semibold text-white">Share music with the community</h2>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">
-              Use this account to submit shows, claim events, and manage any artist, venue, or promoter pages you create.
+              Have a gig to share or represent a music project? Submit a show or create a free public page whenever you’re ready.
             </p>
           </div>
           <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
@@ -919,7 +919,7 @@ const textareaClasses =
                 onClick: gotoCreateProfile,
               },
               {
-                title: 'I manage a Venue',
+                title: 'I manage a venue',
                 body: 'Create or claim a venue page, add room details, and post shows faster.',
                 action: 'Create venue page',
                 onClick: gotoCreateVenueProfile,
@@ -952,86 +952,28 @@ const textareaClasses =
           </div>
         </section>
 
-        <section className="rounded-3xl border border-slate-800/80 bg-slate-950/70 p-6 shadow-xl shadow-black/30 space-y-4 sm:p-8">
-          <div className="flex flex-col gap-1">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-              <div>
-                <p className="text-xs uppercase tracking-wide text-slate-500">My Pro Presence</p>
-                <h2 className="text-2xl font-semibold text-white">
-                  {hasArtistProfile ? `${profileTypeLabel} Pro Page` : 'Pro Page'}
-                </h2>
-              </div>
-              {needsProfileSetup && !hasArtistProfile && (
-                <span className="text-sm text-emerald-200">Step 2: Create your Pro page (optional)</span>
-              )}
-            </div>
+        {(hasArtistProfile || canRestoreProfile || eventClaims.length > 0 || eventClaimsError || profileClaims.length > 0 || profileClaimsError || musicPagesError) && (
+        <section id="public-music-pages" className="rounded-3xl border border-slate-800/80 bg-slate-950/70 p-6 shadow-xl shadow-black/30 space-y-4 sm:p-8">
+          <div className="space-y-1">
+            <p className="text-xs uppercase tracking-wide text-slate-500">Music pages</p>
+            <h2 className="text-2xl font-semibold text-white">Your public music pages</h2>
             <p className="text-slate-300 text-sm">
-              Share a public page with your shows, contact info, and media so fans, venues, and presenters can find you.
+              Manage the pages, listings and claims you own.
             </p>
           </div>
 
           <div className="space-y-4">
-            {!hasArtistProfile ? (
-              canShowArtistWelcome ? (
-                <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
-                  <p className="text-slate-300 text-sm">
-                    {communityAccessActive
-                      ? "Create your free artist page for your artist, venue, or promoter project to showcase your work on Alpine Groove Guide."
-                      : "Create your Pro page for your artist, venue, or promoter project to showcase your work on Alpine Groove Guide."}
-                  </p>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    <button
-                      onClick={gotoCreateProfile}
-                      className="inline-flex items-center justify-center rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-500/40 hover:-translate-y-[1px] hover:bg-emerald-400 active:translate-y-0"
-                    >
-                      {communityAccessActive ? "Create Free Artist Page" : "Create Your Pro Page"}
-                    </button>
-                    <button
-                      onClick={gotoCreateVenueProfile}
-                      className="inline-flex items-center justify-center rounded-lg border border-amber-400/60 bg-amber-500/10 px-4 py-2.5 text-sm font-semibold text-amber-100 hover:-translate-y-[1px] hover:border-amber-300 hover:bg-amber-500/20 active:translate-y-0"
-                    >
-                      Create Venue Page
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setArtistCardDismissed(true)}
-                      className="text-left text-sm text-gray-300 underline hover:text-white sm:col-span-2"
-                    >
-                      Maybe later
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-gray-900/20 border border-gray-700 rounded-xl p-4">
-                  <p className="text-sm text-slate-300">
-                    Ready later? You can create your Pro page whenever you like.
-                  </p>
-                  <div className="flex flex-col gap-2 sm:flex-row">
-                    <button
-                      onClick={gotoCreateProfile}
-                      className="inline-flex items-center justify-center rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-500/40 hover:-translate-y-[1px] hover:bg-emerald-400 active:translate-y-0"
-                    >
-                      {communityAccessActive ? "Create Free Artist Page" : "Create Artist Page"}
-                    </button>
-                    <button
-                      onClick={gotoCreateVenueProfile}
-                      className="inline-flex items-center justify-center rounded-lg border border-amber-400/60 bg-amber-500/10 px-4 py-2.5 text-sm font-semibold text-amber-100 hover:border-amber-300"
-                    >
-                      Create Venue Page
-                    </button>
-                  </div>
-                </div>
-              )
-            ) : (
+            {musicPagesError && <p role="alert" className="text-sm text-amber-200">{musicPagesError}</p>}
+            {hasArtistProfile && (
               <>
                 <div className="flex flex-col gap-3 rounded-2xl border border-slate-800 bg-slate-900/50 p-5 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="text-sm font-semibold text-white">
-                      You manage {ownedProfiles.length} Pro {ownedProfiles.length === 1 ? "page" : "pages"}.
+                      You manage {ownedProfiles.length} public {ownedProfiles.length === 1 ? "page" : "pages"}.
                     </p>
                 <p className="mt-1 text-xs text-slate-400">
                       Add another artist project, venue, or promoter series without replacing your existing page.
-                      Premium-value tools are available during community access.
+                      You can manage your music pages for free during community access.
                     </p>
                   </div>
                   <div className="flex flex-col gap-2 sm:flex-row">
@@ -1065,7 +1007,7 @@ const textareaClasses =
                     <div key={profile.id || profileSlug} className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
                       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                         <div>
-                          <p className="text-xl font-semibold text-white">{profile.display_name || "Untitled Pro page"}</p>
+                          <p className="text-xl font-semibold text-white">{profile.display_name || "Untitled music page"}</p>
                           <p className="mt-1 text-xs font-semibold uppercase tracking-[0.2em] text-amber-200/80">
                             Owned {profileTypeText(profile.profile_type).toLowerCase()} profile
                           </p>
@@ -1095,7 +1037,7 @@ const textareaClasses =
                             disabled={!profileSlug}
                             className="inline-flex items-center justify-center rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:bg-slate-800/60 disabled:cursor-not-allowed disabled:opacity-60"
                           >
-                            Manage Pro Page
+                            Manage public page
                           </button>
                           <button
                             onClick={() => router.push(bulkImportHref)}
@@ -1107,7 +1049,7 @@ const textareaClasses =
                         </div>
                       </div>
                       <p className="text-xs text-slate-500">
-                        Alpine Pro value tools: profile analytics, completeness guidance, event claiming, embeds, booking workflows, and bulk show intake.
+                        Music tools: profile analytics, completeness guidance, event claiming, embeds, booking workflows, and bulk show intake.
                       </p>
 
                       {isVenueProfile && (
@@ -1159,7 +1101,7 @@ const textareaClasses =
 
                       {!profile.is_approved && (
                         <div className="rounded-lg border border-amber-400/60 bg-amber-500/10 p-4 text-sm text-amber-100">
-                          Your Pro page is under review. You’ll be notified when it’s approved.
+                          Your page is under review. You’ll be notified when it’s approved.
                         </div>
                       )}
                     </div>
@@ -1180,7 +1122,7 @@ const textareaClasses =
                 {deletedProfiles.map((profile) => (
                   <div key={profile.id || profile.slug} className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <p className="font-semibold text-white">{profile.display_name || profile.slug || "Previous Pro page"}</p>
+                      <p className="font-semibold text-white">{profile.display_name || profile.slug || "Previous music page"}</p>
                       <p className="text-xs uppercase tracking-[0.2em] text-slate-500">
                         {profileTypeText(profile.profile_type)} profile
                       </p>
@@ -1199,6 +1141,25 @@ const textareaClasses =
                 {restoreError && (
                   <p className="text-xs text-red-400">{restoreError}</p>
                 )}
+              </div>
+            )}
+
+            {(profileClaims.length > 0 || profileClaimsError) && (
+              <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
+                <h3 className="text-sm font-semibold text-white">Profile ownership claims</h3>
+                <p className="text-xs text-slate-400">Track ownership requests for existing artist, venue or promoter pages.</p>
+                {profileClaimsError && <p role="alert" className="text-sm text-amber-200">{profileClaimsError}</p>}
+                {profileClaims.map((claim) => (
+                  <div key={claim.id} className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <Link className="font-semibold text-emerald-200 underline" href={`/artists/${encodeURIComponent(claim.profile_slug)}`}>{claim.profile_name}</Link>
+                      <span className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-200">
+                        {claim.status === "approved" ? "Approved" : claim.status === "declined" ? "Declined" : "Pending review"}
+                      </span>
+                    </div>
+                    {claim.admin_notes && <p className="mt-2 text-xs text-slate-300">{claim.admin_notes}</p>}
+                  </div>
+                ))}
               </div>
             )}
 
@@ -1267,15 +1228,10 @@ const textareaClasses =
           </div>
         </section>
 
-        <section className="rounded-3xl border border-slate-800/80 bg-slate-950/70 p-6 shadow-xl shadow-black/30 space-y-4 sm:p-8">
-            <div className="flex flex-col gap-1">
-              <p className="text-xs uppercase tracking-wide text-slate-500">Alpine Pro Status</p>
-            <h2 className="text-2xl font-semibold text-white">Subscription</h2>
-            <p className="text-slate-300 text-sm">
-              Your access to Alpine Pro tools, billing state, and trial info.
-            </p>
-          </div>
+        )}
 
+        <details className="rounded-3xl border border-slate-800/80 bg-slate-950/70 p-6 shadow-xl shadow-black/30 space-y-4 sm:p-8">
+          <summary className="cursor-pointer select-none text-lg font-semibold text-slate-200">{shouldShowManageBilling ? "Manage your billing and invite codes" : "Billing and invite codes"}</summary>
           <div className="space-y-3">
             {shouldShowTrialBanner && (
               <TrialBanner trial_ends_at={user?.trial_ends_at} is_pro={user?.pro_active} />
@@ -1284,19 +1240,19 @@ const textareaClasses =
               <div className="rounded-md border border-amber-400/60 bg-amber-500/10 px-3 py-2 text-sm text-amber-100">
                 Your Alpine Pro subscription is scheduled to end on{" "}
                 <strong>{proCancelledAt.toLocaleDateString()}</strong>.{" "}
-                To keep your profile public and listed, renew your subscription in Billing.
+                {communityAccessActive ? "Your free community profile access will remain available." : "Renew your subscription in Billing to keep your paid access."}
               </div>
             )}
             {!shouldShowTrialBanner && cancellationCompleted && proCancelledAt && (
               <div className="rounded-md border border-amber-400/60 bg-amber-500/10 px-3 py-2 text-sm text-amber-100">
-                Your Alpine Pro membership ended on <strong>{proCancelledAt.toLocaleDateString()}</strong>. Restart your plan to unlock your profile for visitors.
+                Your Alpine Pro membership ended on <strong>{proCancelledAt.toLocaleDateString()}</strong>. {communityAccessActive ? "Your free community profile access remains available." : "Restart your plan to unlock your paid access."}
               </div>
             )}
             {canUseProFeatures ? (
               <p className="text-slate-300 text-sm">Alpine Pro is active on your account.</p>
             ) : communityAccessActive ? (
               <p className="text-slate-300 text-sm">
-                Community artist page access is open. You can still subscribe or tip to support Alpine Groove Guide.
+                Community music pages are free. You don’t need a subscription to participate.
               </p>
             ) : shouldShowTrialBanner ? (
               <p className="text-slate-300 text-sm">
@@ -1361,10 +1317,10 @@ const textareaClasses =
               <p className="mt-2 text-xs text-slate-400">
                 {canUseProFeatures
                   ? "You can manage or cancel your subscription anytime in the Billing Portal. Pro access continues until the end of your current billing period."
-                  : "Use the billing portal to restart Alpine Pro. While inactive, visitors see a blurred, locked version of your page in the directory."}
+                  : communityAccessActive ? "Use the billing portal to manage an existing membership. Community page access remains free." : "Use the billing portal to manage existing membership options."}
               </p>
             </>
-          ) : (
+          ) : !communityAccessActive ? (
             <>
               <button
                 onClick={() => router.push("/upgrade")}
@@ -1384,24 +1340,8 @@ const textareaClasses =
                 . You can cancel anytime in the Billing Portal; Pro access continues until the end of your current billing period.
               </p>
             </>
-          )}
-        </section>
-
-        <section className="space-y-4">
-          <SupportTipSection source="profile" useCredentials requireAuth />
-          <div className="rounded-3xl border border-slate-800/80 bg-slate-950/70 p-6 shadow-xl shadow-black/30">
-            <h3 className="font-semibold text-xl text-white">Keep Pro Tools Going</h3>
-            <p className="mt-1 text-sm text-slate-300">
-              Prefer ongoing support? Stay on the $7/month membership to keep Alpine Groove Guide humming.
-            </p>
-            <button
-              onClick={() => handleDonate("subscription")}
-              className="mt-4 inline-flex w-full items-center justify-center rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:bg-slate-800/60"
-            >
-              💫 $7/Month Membership
-            </button>
-          </div>
-        </section>
+          ) : null}
+        </details>
 
         {message && <div className="text-center text-sm text-red-400">{message}</div>}
       </div>

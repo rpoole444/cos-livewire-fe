@@ -1,7 +1,8 @@
 import Link from "next/link";
 import dayjs from "dayjs";
 import React from "react";
-import { ChevronRight, Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
+import { SaveShowButton } from "./FanActions";
 import EventPoster from "./EventPoster";
 import { getEventImageSrc } from "@/util/getEventImageSrc";
 import { getRegionLabel } from "@/constants/regions";
@@ -42,7 +43,7 @@ const EventCard: React.FC<EventCardProps> = ({
   const location = [venueName, city].map(value => value?.trim()).filter((value): value is string => Boolean(value));
   const uniqueLocation = location.filter((value, index) => location.findIndex(item => item.toLowerCase() === value.toLowerCase()) === index);
   const cardContent = (
-    <div className="grid min-w-0 grid-cols-[64px_minmax(0,1fr)_18px] items-center gap-3 p-3 sm:grid-cols-[80px_minmax(0,1fr)_20px] sm:gap-4 sm:p-4 xl:grid-cols-[80px_112px_minmax(0,1fr)_20px]">
+    <div className="grid min-w-0 grid-cols-[64px_minmax(0,1fr)] items-center gap-3 p-3 sm:grid-cols-[80px_minmax(0,1fr)] sm:gap-4 sm:p-4 xl:grid-cols-[80px_112px_minmax(0,1fr)]">
       <div className="min-w-0 self-center overflow-hidden rounded-lg">
         <EventPoster posterUrl={imageSrc} title={title} variant="square"
           fit={source || sourceLabel ? "contain" : "cover"} />
@@ -65,7 +66,6 @@ const EventCard: React.FC<EventCardProps> = ({
           {region ? getRegionLabel(region) : ""}{region && isFeatured ? " · " : ""}{isFeatured ? "Featured" : ""}
         </p>
       </div>
-      {slug && <ChevronRight aria-hidden="true" className="col-start-3 row-start-1 h-5 w-5 text-accent xl:col-start-4" />}
     </div>
   );
 
@@ -104,9 +104,18 @@ const EventCard: React.FC<EventCardProps> = ({
       className="relative overflow-hidden rounded-xl border border-line bg-surface transition hover:border-accent"
     >
       {slug ? (
-        <Link href={`/eventRouter/${slug}`} className="group block">
-          {cardContent}
-        </Link>
+        <div className="flex items-center">
+          <Link href={`/eventRouter/${slug}`} className="group block min-w-0 flex-1">
+            {cardContent}
+          </Link>
+          <div className="shrink-0 px-2 sm:px-3">
+            <SaveShowButton compact show={{
+              id, title, slug, startTime: startTime || null, timeKnown,
+              city: city || null, region: region || null, venueName: venueName || null,
+              imageUrl: imageUrl || null,
+            }} />
+          </div>
+        </div>
       ) : (
         cardContent
       )}

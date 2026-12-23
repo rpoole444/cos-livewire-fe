@@ -11,6 +11,7 @@ import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import EventPoster from '@/components/EventPoster';
 import ProfileImage from '@/components/ProfileImage';
+import { FollowProfileButton } from '@/components/FanActions';
 import { buildEventDateTime, parseLocalDayjs } from '@/util/dateHelper';
 import { COMMUNITY_ARTIST_ACCESS_LABEL, isCommunityArtistAccessActive } from '@/util/communityAccess';
 import { Building2, ExternalLink, MapPin, Phone, Ticket, Users } from 'lucide-react';
@@ -654,6 +655,10 @@ const ArtistProfilePage = ({ artist }: Props) => {
                 <p className="mt-4 text-sm leading-7 text-foreground sm:text-base">
                   {shellDescription}
                 </p>
+                <div className="mt-4">
+                  <FollowProfileButton profile={{ id: artist.id, slug: artist.slug, name: artist.display_name, type: 'venue' }} />
+                  <p className="mt-1.5 text-xs text-muted">Following is saved on this browser. No account needed.</p>
+                </div>
 
                 <div className="mt-6 space-y-3 rounded-2xl border border-line bg-surface p-4 text-sm text-foreground">
                   {shellLocation && (
@@ -904,6 +909,12 @@ const ArtistProfilePage = ({ artist }: Props) => {
                       </span>
                     )}
                   </div>
+                  {artist.is_approved && !shouldBlur && (
+                    <div>
+                      <FollowProfileButton profile={{ id: artist.id, slug: artist.slug, name: artist.display_name, type: profileType }} />
+                      <p className="mt-1.5 text-xs text-muted">Following is saved on this browser. No account needed.</p>
+                    </div>
+                  )}
                   {isVenue && venueLocation && (
                     <p className="flex items-center gap-2 text-sm font-semibold text-link">
                       <MapPin className="h-4 w-4" />

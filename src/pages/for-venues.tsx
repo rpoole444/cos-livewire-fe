@@ -49,20 +49,20 @@ export default function ForVenuesPage() {
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
-                href="/venue-signup"
+                href="/artists?type=venue"
                 className="inline-flex items-center justify-center rounded-full bg-accent px-6 py-3 text-sm font-black uppercase tracking-wider text-accent-contrast transition hover:bg-accent"
               >
-                Claim your venue page
+                Find & claim your venue
               </Link>
               <Link
-                href="/venues/colorado-springs"
+                href="/venue-signup"
                 className="inline-flex items-center justify-center rounded-full border border-accent/40 px-6 py-3 text-sm font-black uppercase tracking-wider text-accent transition hover:border-accent hover:text-foreground"
               >
-                Browse venues
+                Create a new venue page
               </Link>
             </div>
             <p className="mt-4 text-sm text-muted">
-              {COMMUNITY_ARTIST_ACCESS_LABEL}. Venue pages can be claimed right now.
+              {COMMUNITY_ARTIST_ACCESS_LABEL}. Find the existing venue listing first. Ownership requests are reviewed without taking the public listing offline.
             </p>
           </div>
 
@@ -79,8 +79,7 @@ export default function ForVenuesPage() {
               </div>
               <div className="mt-6 space-y-4 text-sm text-foreground">
                 <p>
-                  A venue page should answer two different questions quickly: “What is happening here?” for fans,
-                  and “How do I work with this room?” for artists and promoters.
+                  Find your venue in the directory and request ownership. After verification, update its info and import your schedule using the same page and existing event links.
                 </p>
                 <div className="rounded-2xl border border-accent/40 bg-accent/10 p-4">
                   <p className="flex items-center gap-2 font-semibold text-link">
@@ -88,8 +87,7 @@ export default function ForVenuesPage() {
                     Website calendar embed
                   </p>
                   <p className="mt-2 text-link">
-                    Put your approved Alpine venue schedule on your own website so fans see fresh upcoming shows
-                    without double-entry.
+                    Put your approved Alpine venue schedule on your own website. Edit a show once and keep both calendars current.
                   </p>
                 </div>
               </div>

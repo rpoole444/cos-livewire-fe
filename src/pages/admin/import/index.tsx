@@ -149,9 +149,12 @@ const AdminImportPage = () => {
   const [selectedGoogleEventIds, setSelectedGoogleEventIds] = useState<string[]>([]);
   const [googleImporting, setGoogleImporting] = useState(false);
   const [profilesLoaded, setProfilesLoaded] = useState(false);
+  const [profileLoadError, setProfileLoadError] = useState('');
 
   const isAdmin = Boolean(user?.is_admin);
   const hasBulkImportAccess = isAdmin || profileOptions.length > 0;
+  const importProfileStorageKey = user?.id ? `agg-calendar-profile-${user.id}` : '';
+  const canImportWithProfile = isAdmin || profileOptions.some((profile) => String(profile.id) === selectedProfileId);
   const selectedProfile = useMemo(
     () => profileOptions.find((profile) => String(profile.id) === selectedProfileId) || null,
     [profileOptions, selectedProfileId]
@@ -165,10 +168,13 @@ const AdminImportPage = () => {
   }, [loading, router, user]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || !router.isReady) return;
+    const restoringFromGoogle = router.query.google === 'connected' || router.query.google === 'error';
+    const requestedProfile = typeof router.query.profile === 'string' ? router.query.profile : '';
 
     const fetchProfileOptions = async () => {
       setProfilesLoaded(false);
+      setProfileLoadError('');
       try {
         const endpoint = isAdmin ? '/api/artists/admin/options' : '/api/artists/mine';
         const res = await fetch(`${API_BASE_URL}${endpoint}`, { credentials: 'include' });
@@ -182,11 +188,26 @@ const AdminImportPage = () => {
           : (Array.isArray(data?.profiles) ? data.profiles : []);
         setProfileOptions(profiles);
 
-        if (!isAdmin && profiles.length === 1) {
+        // Restore the owned profile after Google's OAuth callback without storing any calendar information.
+        let restored = '';
+        if (importProfileStorageKey && restoringFromGoogle) {
+          try {
+            restored = sessionStorage.getItem(importProfileStorageKey) || '';
+            sessionStorage.removeItem(importProfileStorageKey);
+          } catch { /* Private browsing may prevent session storage. */ }
+        }
+        const requested = requestedProfile || restored;
+        if (requested && profiles.some((profile: ProfileOption) => String(profile.id) === requested)) {
+          applySelectedProfile(requested, profiles);
+        } else if (!isAdmin && profiles.length === 1) {
           applySelectedProfile(String(profiles[0].id), profiles);
         }
       } catch (error) {
         console.error('Unable to load import profile options', error);
+        setProfileOptions([]);
+        setSelectedProfileId('');
+        setImportDefaults(blankDefaults());
+        setProfileLoadError('Could not load your pages. Refresh and try again.');
       } finally {
         setProfilesLoaded(true);
       }
@@ -194,7 +215,7 @@ const AdminImportPage = () => {
 
     fetchProfileOptions();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAdmin, user]);
+  }, [isAdmin, user, router.isReady]);
 
   const fetchRecentBatches = async () => {
     if (!user || !hasBulkImportAccess) return;
@@ -234,20 +255,23 @@ const AdminImportPage = () => {
   }, [user, profilesLoaded, hasBulkImportAccess]);
 
   useEffect(() => {
-    if (!router.isReady) return;
+    if (!router.isReady || loading || !user || !profilesLoaded) return;
     const googleState = Array.isArray(router.query.google) ? router.query.google[0] : router.query.google;
     const message = Array.isArray(router.query.message) ? router.query.message[0] : router.query.message;
+    const cleanQuery = { ...router.query };
+    delete cleanQuery.google;
+    delete cleanQuery.message;
     if (googleState === 'connected') {
       setGoogleConnected(true);
       setStatusMessage('Google Calendar connected. Choose a calendar and preview events.');
       setStatusTone('success');
-      router.replace('/admin/import', undefined, { shallow: true });
+      router.replace({ pathname: '/admin/import', query: cleanQuery }, undefined, { shallow: true });
     } else if (googleState === 'error') {
       setStatusMessage(message || 'Google Calendar connection failed.');
       setStatusTone('error');
-      router.replace('/admin/import', undefined, { shallow: true });
+      router.replace({ pathname: '/admin/import', query: cleanQuery }, undefined, { shallow: true });
     }
-  }, [router]);
+  }, [router, loading, user, profilesLoaded]);
 
   const refreshProfileOptions = async () => {
     const endpoint = isAdmin ? '/api/artists/admin/options' : '/api/artists/mine';
@@ -314,6 +338,12 @@ const AdminImportPage = () => {
     setGoogleLoading(true);
     setStatusMessage(null);
     setStatusTone(null);
+    if (importProfileStorageKey) {
+      try {
+        if (selectedProfileId) sessionStorage.setItem(importProfileStorageKey, selectedProfileId);
+        else sessionStorage.removeItem(importProfileStorageKey);
+      } catch { /* No data from the calendar is stored. */ }
+    }
     try {
       const res = await fetch(`${IMPORT_API_BASE}/google/connect`, { credentials: 'include' });
       const data = await res.json().catch(() => ({}));
@@ -365,7 +395,12 @@ const AdminImportPage = () => {
       if (!res.ok) throw new Error(data?.message || 'Unable to load Google calendars.');
       const calendars = Array.isArray(data?.calendars) ? data.calendars : [];
       setGoogleCalendars(calendars);
-      if (!googleCalendarId && calendars.length) {
+      if (!calendars.some((calendar: GoogleCalendarOption) => calendar.id === googleCalendarId)) {
+        setGooglePreviewEvents([]);
+        setSelectedGoogleEventIds([]);
+        setGoogleCalendarId('');
+      }
+      if (!calendars.some((calendar: GoogleCalendarOption) => calendar.id === googleCalendarId) && calendars.length) {
         const primary = calendars.find((calendar: GoogleCalendarOption) => calendar.primary) || calendars[0];
         setGoogleCalendarId(primary.id);
       }
@@ -379,7 +414,9 @@ const AdminImportPage = () => {
   };
 
   const previewGoogleEvents = async () => {
-    if (!googleCalendarId || !googleDateStart || !googleDateEnd) return;
+    if (!googleCalendarId || !googleDateStart || !googleDateEnd || !canImportWithProfile || googleDateEnd < googleDateStart) return;
+    setGooglePreviewEvents([]);
+    setSelectedGoogleEventIds([]);
     setGoogleLoading(true);
     setStatusMessage(null);
     setStatusTone(null);
@@ -397,7 +434,8 @@ const AdminImportPage = () => {
       if (!res.ok) throw new Error(data?.message || 'Unable to preview Google Calendar events.');
       const events = Array.isArray(data?.events) ? data.events : [];
       setGooglePreviewEvents(events);
-      setSelectedGoogleEventIds(events.map((event: GooglePreviewEvent) => event.google_event_id || event.fingerprint || event.title));
+      // Never preselect private calendar entries. The user must choose public shows explicitly.
+      setSelectedGoogleEventIds([]);
       setStatusMessage(events.length ? `${events.length} Google Calendar events ready to review.` : 'No Google Calendar events found in that range.');
       setStatusTone(events.length ? 'success' : null);
     } catch (error) {
@@ -410,7 +448,7 @@ const AdminImportPage = () => {
   };
 
   const stageGoogleEvents = async () => {
-    if (!googleSelectedEvents.length || googleImporting) return;
+    if (!googleSelectedEvents.length || googleImporting || !canImportWithProfile) return;
     setGoogleImporting(true);
     setStatusMessage(null);
     setStatusTone(null);
@@ -447,16 +485,16 @@ const AdminImportPage = () => {
   };
 
   const submitLabel = isSubmitting
-    ? 'Parsing...'
+    ? 'Preparing review…'
     : selectedProfile
-    ? `Parse for ${selectedProfile.display_name}`
+    ? `Review shows for ${selectedProfile.display_name}`
     : importMode === 'moondog'
-    ? 'Parse Moondog listings'
-    : 'Parse bulk listings';
+    ? 'Review Moondog listings'
+    : 'Review pasted shows';
 
   const ownershipLabel = ownerPolicy === 'personal_calendar'
-    ? 'My Personal Calendar'
-    : 'No Owner — Public Calendar Only';
+    ? 'Attach to my account'
+    : 'Public calendar only';
   const estimatedEventCount = rawText
     .split('\n')
     .map((line) => line.trim())
@@ -480,6 +518,9 @@ const AdminImportPage = () => {
     );
   }
 
+  if (profileLoadError && !isAdmin) {
+    return <div className="mx-auto max-w-3xl px-6 py-12"><p role="alert">{profileLoadError}</p><button className="mt-3 font-semibold text-link underline" onClick={() => router.reload()}>Reload</button></div>;
+  }
   if (!hasBulkImportAccess) {
     return (
       <>
@@ -489,23 +530,28 @@ const AdminImportPage = () => {
         <div className="min-h-screen bg-gray-950 px-6 py-12 text-slate-100">
           <div className="mx-auto max-w-3xl rounded-3xl border border-slate-800/70 bg-slate-950/70 p-8">
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-emerald-400">Profile tool</p>
-            <h1 className="mt-3 text-3xl font-semibold">Create a public profile to bulk import events.</h1>
+            <h1 className="mt-3 text-3xl font-semibold">Add multiple shows with your free music page.</h1>
             <p className="mt-3 text-sm leading-6 text-slate-300">
-              Bulk imports are for artists, venues, promoters, and admins because imported batches need a public music
-              context and review ownership. Regular listener accounts can still submit a single event.
+              Create or claim an artist, venue, or promoter page first, then bring your existing schedule into AGG. You can also submit one event with a listener account.
             </p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               <Link
-                href="/artist-signup"
+                href="/artist-signup?type=artist"
                 className="rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-4 font-semibold text-emerald-100 transition hover:border-emerald-300"
               >
-                Create Artist / Promoter Page
+                Create Artist Page
               </Link>
               <Link
-                href="/venue-signup"
+                href="/artists?type=venue"
                 className="rounded-2xl border border-sun-gold/40 bg-sun-gold/10 p-4 font-semibold text-sun-gold transition hover:border-sun-gold"
               >
-                Create Venue Page
+                Find or Claim Venue
+              </Link>
+              <Link
+                href="/artist-signup?type=promoter"
+                className="rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-4 font-semibold text-emerald-100"
+              >
+                Create Promoter Page
               </Link>
               <Link
                 href="/eventSubmission"
@@ -529,21 +575,27 @@ const AdminImportPage = () => {
         <div className="mx-auto max-w-4xl space-y-8">
           <header className="rounded-3xl border border-slate-800/70 bg-slate-950/70 p-8">
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-emerald-400">
-              {isAdmin ? 'Admin + Profile Tools' : 'Profile Tools'}
+              {isAdmin ? 'Calendar management' : 'Your music calendar'}
             </p>
-            <h1 className="mt-3 text-3xl font-semibold">Bulk event import</h1>
+            <h1 className="mt-3 text-3xl font-semibold">Add shows from your schedule</h1>
             <p className="mt-2 text-sm text-slate-400">
-              Paste a weekly schedule, apply profile defaults, review the staged rows, then send clean events into the
-              normal calendar review process.
+              Choose your music page, import publicly announced shows from Google Calendar or paste a list, review the details, then submit them for approval. Nothing is published automatically.
             </p>
+            <nav aria-label="Import methods" className="mt-5 flex flex-wrap gap-3 text-sm font-semibold">
+              <a href="#google-calendar" className="rounded-full bg-emerald-300 px-4 py-2 text-slate-950">Import Google Calendar</a>
+              <a href="#bulk-import" className="rounded-full border border-slate-600 px-4 py-2">Paste a list</a>
+              <a href="#recent-imports" className="rounded-full border border-slate-600 px-4 py-2">Continue a previous import</a>
+            </nav>
+            {!isAdmin && profileOptions.length > 1 && !selectedProfileId && <p role="status" className="mt-3 text-sm text-amber-200">Select your music page in an import method below before importing shows.</p>}
           </header>
+          {statusMessage && <div role={statusTone === 'error' ? 'alert' : 'status'} className={`rounded-xl border px-4 py-3 text-sm ${statusTone === 'error' ? 'border-rose-500/40 bg-rose-500/10 text-rose-200' : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'}`}>{statusMessage}</div>}
 
-          <section className="rounded-3xl border border-slate-800/70 bg-slate-950/60 p-8">
+          <section id="recent-imports" className="scroll-mt-24 rounded-3xl border border-slate-800/70 bg-slate-950/60 p-8">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <h2 className="text-xl font-semibold">Recent import batches</h2>
+                <h2 className="text-xl font-semibold">Previous imports</h2>
                 <p className="mt-2 text-sm text-slate-400">
-                  Parsed rows are saved on the server. If you leave or refresh the review screen, continue from here.
+                  Your imports stay here so you can finish reviewing shows later.
                 </p>
               </div>
               <button
@@ -559,12 +611,12 @@ const AdminImportPage = () => {
             <div className="mt-5 space-y-3">
               {recentLoading && !recentBatches.length && (
                 <p className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4 text-sm text-slate-400">
-                  Loading saved batches...
+                  Loading previous imports…
                 </p>
               )}
               {!recentLoading && !recentBatches.length && (
                 <p className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4 text-sm text-slate-400">
-                  No saved import batches yet.
+                  You haven’t imported any shows yet.
                 </p>
               )}
               {recentBatches.map((batch) => {
@@ -596,7 +648,7 @@ const AdminImportPage = () => {
                                 ? 'border-amber-400/40 bg-amber-500/10 text-amber-200'
                                 : 'border-cyan-400/40 bg-cyan-500/10 text-cyan-200'
                           }`}>
-                            {isDone ? 'completed' : pending ? 'unfinished' : 'ready'}
+                            {isDone ? 'completed' : pending ? 'needs review' : 'ready'}
                           </span>
                         </div>
                         <p className="mt-1 text-xs text-slate-500">
@@ -607,11 +659,11 @@ const AdminImportPage = () => {
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-xs text-slate-300 sm:grid-cols-5">
                         {[
-                          ['Rows', total],
+                          ['Shows', total],
                           ['Pending', pending],
                           ['Accepted', accepted],
                           ['Rejected', rejected],
-                          ['Moved', promoted],
+                          ['Moved to review', promoted],
                         ].map(([itemLabel, value]) => (
                           <div key={itemLabel} className="rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2 text-center">
                             <p className="font-semibold text-slate-100">{value}</p>
@@ -632,14 +684,13 @@ const AdminImportPage = () => {
                 <p className="text-xs font-black uppercase tracking-[0.3em] text-emerald-300">Recommended import path</p>
                 <h2 className="mt-2 text-2xl font-semibold text-white">Import from Google Calendar</h2>
                 <p className="mt-2 max-w-2xl text-sm leading-6 text-emerald-50/80">
-                  Connect a calendar, choose a date range, preview the events, select only what belongs on Alpine Groove
-                  Guide, then stage them for the same review flow as paste imports.
+                  Connect your Google Calendar, choose a calendar and date range, and preview the events. Select only public music shows you want to submit.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={googleConnected ? loadGoogleCalendars : connectGoogleCalendar}
-                disabled={googleLoading}
+                disabled={googleLoading || googleImporting}
                 className="rounded-full bg-emerald-300 px-5 py-3 text-sm font-black text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-200 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {googleLoading
@@ -650,10 +701,10 @@ const AdminImportPage = () => {
               </button>
             </div>
 
+            {statusMessage && <p aria-hidden="true" className={`mt-3 text-sm ${statusTone === 'error' ? 'text-rose-200' : 'text-emerald-100'}`}>{statusMessage}</p>}
             <div className="mt-5 rounded-2xl border border-emerald-400/20 bg-slate-950/70 p-4 text-sm text-slate-300">
               <p>
-                Privacy note: Alpine Groove Guide requests read-only calendar access. Nothing goes live automatically,
-                and only selected preview rows are saved into the import review queue.
+                Privacy note: Alpine Groove Guide requests read-only calendar access. Nothing goes live automatically. Only events you explicitly select are saved for review; never select private appointments.
               </p>
               {user?.email && (
                 <p className="mt-2 text-xs text-emerald-100/80">
@@ -675,7 +726,7 @@ const AdminImportPage = () => {
                   <button
                     type="button"
                     onClick={disconnectGoogleCalendar}
-                    disabled={googleLoading}
+                    disabled={googleLoading || googleImporting}
                     className="rounded-full border border-slate-600 px-4 py-2 text-xs font-semibold text-slate-100 transition hover:border-emerald-300 hover:text-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Switch Google account
@@ -686,7 +737,8 @@ const AdminImportPage = () => {
                     Calendar
                     <select
                       value={googleCalendarId}
-                      onChange={(event) => setGoogleCalendarId(event.target.value)}
+                      disabled={googleLoading || googleImporting}
+                      onChange={(event) => { setGoogleCalendarId(event.target.value); setGooglePreviewEvents([]); setSelectedGoogleEventIds([]); }}
                       className="mt-1 w-full rounded-xl border border-emerald-500/30 bg-slate-950 px-3 py-2 text-sm normal-case tracking-normal text-slate-100"
                     >
                       {!googleCalendars.length && <option value="">Load calendars first</option>}
@@ -702,7 +754,8 @@ const AdminImportPage = () => {
                     <input
                       type="date"
                       value={googleDateStart}
-                      onChange={(event) => setGoogleDateStart(event.target.value)}
+                      disabled={googleLoading || googleImporting}
+                      onChange={(event) => { setGoogleDateStart(event.target.value); setGooglePreviewEvents([]); setSelectedGoogleEventIds([]); }}
                       className="mt-1 w-full rounded-xl border border-emerald-500/30 bg-slate-950 px-3 py-2 text-sm normal-case tracking-normal text-slate-100"
                     />
                   </label>
@@ -711,7 +764,8 @@ const AdminImportPage = () => {
                     <input
                       type="date"
                       value={googleDateEnd}
-                      onChange={(event) => setGoogleDateEnd(event.target.value)}
+                      disabled={googleLoading || googleImporting}
+                      onChange={(event) => { setGoogleDateEnd(event.target.value); setGooglePreviewEvents([]); setSelectedGoogleEventIds([]); }}
                       className="mt-1 w-full rounded-xl border border-emerald-500/30 bg-slate-950 px-3 py-2 text-sm normal-case tracking-normal text-slate-100"
                     />
                   </label>
@@ -719,41 +773,45 @@ const AdminImportPage = () => {
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <label className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-100">
-                    Event ownership
+                    Attach imported shows
                     <select
                       value={ownerPolicy}
+                      disabled={googleImporting || googleLoading}
                       onChange={(event) => setOwnerPolicy(event.target.value as OwnerPolicy)}
                       className="mt-1 w-full rounded-xl border border-emerald-500/30 bg-slate-950 px-3 py-2 text-sm normal-case tracking-normal text-slate-100"
                     >
-                      <option value="no_owner">No Owner — Public Calendar Only</option>
-                      <option value="personal_calendar">My Personal Calendar</option>
+                      <option value="no_owner">Public calendar only</option>
+                      <option value="personal_calendar">My account and public calendar</option>
                     </select>
                   </label>
                   <label className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-100">
-                    Profile defaults
+                    Music page
                     <select
                       value={selectedProfileId}
+                      disabled={googleImporting || googleLoading}
                       onChange={(event) => {
                         setImportMode('profile');
                         applySelectedProfile(event.target.value);
                       }}
                       className="mt-1 w-full rounded-xl border border-emerald-500/30 bg-slate-950 px-3 py-2 text-sm normal-case tracking-normal text-slate-100"
                     >
-                      <option value="">No profile defaults</option>
+                      <option value="">Choose a page (optional for admin)</option>
                       {profileOptions.map((profile) => (
                         <option key={profile.id} value={profile.id}>
-                          {profile.display_name} ({profileTypeLabel(profile.profile_type)}{profile.is_shell ? ' shell' : ''})
+                          {profile.display_name} ({profileTypeLabel(profile.profile_type)}{profile.is_shell ? ' · unclaimed' : ''})
                         </option>
                       ))}
                     </select>
                   </label>
                 </div>
 
+                {selectedProfile?.profile_type === 'promoter' && <p className="text-sm text-emerald-50/80">This uses your promoter page’s region and picture as defaults. Promoter linkage is not automatic.</p>}
+                {googleDateEnd < googleDateStart && <p role="alert" className="text-sm text-amber-200">Choose an end date on or after the start date.</p>}
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <button
                     type="button"
                     onClick={previewGoogleEvents}
-                    disabled={googleLoading || !googleCalendarId || !googleDateStart || !googleDateEnd}
+                    disabled={googleLoading || googleImporting || !googleCalendarId || !googleDateStart || !googleDateEnd || googleDateEnd < googleDateStart || !canImportWithProfile}
                     className="rounded-full border border-emerald-300/70 bg-emerald-300/10 px-5 py-2 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-300/20 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Preview calendar events
@@ -762,10 +820,10 @@ const AdminImportPage = () => {
                     <button
                       type="button"
                       onClick={stageGoogleEvents}
-                      disabled={googleImporting || !googleSelectedEvents.length}
+                      disabled={googleLoading || googleImporting || !googleSelectedEvents.length || !canImportWithProfile}
                       className="rounded-full bg-sun-gold px-5 py-2 text-sm font-black text-slate-950 transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      {googleImporting ? 'Staging...' : `Stage ${googleSelectedEvents.length} selected event${googleSelectedEvents.length === 1 ? '' : 's'}`}
+                      {googleImporting ? 'Saving for review…' : `Review ${googleSelectedEvents.length} selected show${googleSelectedEvents.length === 1 ? '' : 's'}`}
                     </button>
                   )}
                 </div>
@@ -774,21 +832,23 @@ const AdminImportPage = () => {
                   <div className="rounded-2xl border border-slate-800 bg-slate-950/80">
                     <div className="flex flex-col gap-3 border-b border-slate-800 p-4 sm:flex-row sm:items-center sm:justify-between">
                       <div>
-                        <h3 className="font-semibold text-white">Preview before staging</h3>
+                        <h3 className="font-semibold text-white">Choose public shows</h3>
                         <p className="mt-1 text-xs text-slate-400">
-                          Select only the events you want to save. You can edit every row on the next screen.
+                          Nothing is selected by default. Choose the publicly announced shows you want to submit. You can edit them on the next screen.
                         </p>
                       </div>
                       <div className="flex gap-2">
                         <button
                           type="button"
+                          disabled={googleImporting || googleLoading}
                           onClick={() => setSelectedGoogleEventIds(googlePreviewEvents.map((event) => event.google_event_id || event.fingerprint || event.title))}
                           className="rounded-full border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-500"
                         >
-                          Select all
+                          Select all shown
                         </button>
                         <button
                           type="button"
+                          disabled={googleImporting || googleLoading}
                           onClick={() => setSelectedGoogleEventIds([])}
                           className="rounded-full border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-500"
                         >
@@ -810,6 +870,7 @@ const AdminImportPage = () => {
                             <input
                               type="checkbox"
                               checked={checked}
+                              disabled={googleImporting || googleLoading}
                               onChange={(changeEvent) => {
                                 setSelectedGoogleEventIds((prev) => (
                                   changeEvent.target.checked
@@ -847,16 +908,14 @@ const AdminImportPage = () => {
           </section>
 
           <section id="bulk-import" className="scroll-mt-24 rounded-3xl border border-slate-800/70 bg-slate-950/60 p-8">
-            <h2 className="text-xl font-semibold">Start a new import</h2>
+            <h2 className="text-xl font-semibold">Paste a show schedule</h2>
             <p className="mt-2 text-sm text-slate-400">
-              The parser accepts the simple Moondog-style format, but your selected profile can prefill images, links,
-              region, artist links, or venue details. If a pasted venue matches an Alpine venue profile, we will use
-              that venue image before falling back to the selected profile image or Alpine Groove Guide cover art.
+              Paste each show under its date, in Venue, Artist, Time format. Your music page can fill missing details. Review the result before sending it to AGG. See the example below.
             </p>
             <form
               onSubmit={async (event) => {
                 event.preventDefault();
-                if (!rawText.trim() || isSubmitting) return;
+                if (!rawText.trim() || isSubmitting || !canImportWithProfile) return;
                 setIsSubmitting(true);
                 setStatusMessage(null);
                 setStatusTone(null);
@@ -928,22 +987,21 @@ const AdminImportPage = () => {
                   </label>
                 )}
                 <label className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-                  Event ownership
+                  Attach imported shows
                   <select
                     value={ownerPolicy}
                     onChange={(event) => setOwnerPolicy(event.target.value as OwnerPolicy)}
                     className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm normal-case tracking-normal text-slate-100"
                   >
-                    <option value="no_owner">No Owner — Public Calendar Only</option>
-                    <option value="personal_calendar">My Personal Calendar</option>
+                    <option value="no_owner">Public calendar only</option>
+                    <option value="personal_calendar">My account and public calendar</option>
                   </select>
                   <span className="mt-2 block text-[11px] normal-case leading-5 tracking-normal text-slate-400">
-                    Use No Owner for Dazzle, venue calendars, public listings, and imported events that should not attach
-                    to your private calendar.
+                    Use public calendar only for shows from venues or third-party schedules. Both options submit public event listings for review.
                   </span>
                 </label>
                 <label className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-                  Use profile defaults
+                  Music page
                   <select
                     value={selectedProfileId}
                     onChange={(event) => {
@@ -952,24 +1010,22 @@ const AdminImportPage = () => {
                     }}
                     className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm normal-case tracking-normal text-slate-100"
                   >
-                      <option value="">No profile defaults</option>
+                      <option value="">Choose a page (optional for admin)</option>
                     {profileOptions.map((profile) => (
                       <option key={profile.id} value={profile.id}>
-                        {profile.display_name} ({profileTypeLabel(profile.profile_type)}{profile.is_shell ? ' shell' : ''})
+                        {profile.display_name} ({profileTypeLabel(profile.profile_type)}{profile.is_shell ? ' · unclaimed' : ''})
                       </option>
                     ))}
                   </select>
                   <span className="mt-2 block text-[11px] normal-case leading-5 tracking-normal text-slate-400">
-                    Profile defaults prefill venue/artist details and images. They do not make the event privately owned
-                    unless Event ownership is set to My Personal Calendar.
+                    Your page can fill missing details and images. Artist and venue pages can link to the event; promoter pages supply defaults for public listings.
                   </span>
                 </label>
               </div>
 
               {ownerPolicy === 'personal_calendar' && (
                 <p className="rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
-                  Warning: these imported events will be attached to your personal/private calendar. Only use this for
-                  your own gigs or events you intentionally want tied to your account.
+                  These shows will be attached to your AGG account and submitted for public review. Only choose this for your own gigs.
                 </p>
               )}
 
@@ -995,9 +1051,10 @@ const AdminImportPage = () => {
               </div>
 
               <textarea
+                aria-label="Paste show schedule"
                 value={rawText}
                 onChange={(event) => setRawText(event.target.value)}
-                placeholder="Paste calendar listings here..."
+                placeholder={"Friday, January 8, 2027\nBuffalo Lodge, Example Artist, 6 p.m."}
                 rows={10}
                 className="w-full rounded-2xl border border-slate-800/80 bg-slate-950/80 p-4 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
               />
@@ -1069,10 +1126,11 @@ const AdminImportPage = () => {
                 </div>
               </div>
 
+              {selectedProfile?.profile_type === 'promoter' && <p className="text-sm text-slate-400">For a promoter page, imports use its region and artwork as defaults. Promoter linkage is not automatic; each listing still goes through review.</p>}
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="submit"
-                  disabled={isSubmitting || !rawText.trim()}
+                  disabled={isSubmitting || !rawText.trim() || !canImportWithProfile}
                   className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-5 py-2 text-sm font-semibold text-emerald-200 transition hover:border-emerald-300 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {submitLabel}
@@ -1085,7 +1143,7 @@ const AdminImportPage = () => {
                 </Link>
               </div>
               {statusMessage && (
-                <p
+                <p aria-hidden="true"
                   className={`rounded-2xl border px-4 py-3 text-sm ${
                     statusTone === 'success'
                       ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'

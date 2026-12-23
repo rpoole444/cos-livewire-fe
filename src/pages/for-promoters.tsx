@@ -54,15 +54,14 @@ export default function ForPromotersPage() {
               Turn scattered show info into a trusted local calendar.
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-foreground sm:text-lg">
-              Alpine Groove Guide gives promoters and calendar builders a practical way to submit shows, import batches,
-              avoid duplicates, and let artists improve the listings after admin-approved claims.
+              Alpine Groove Guide gives promoters and calendar builders a practical way to submit shows, import calendars, flag duplicates and let artists improve existing listings after verification.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/artist-signup?type=promoter"
                 className="inline-flex items-center justify-center rounded-full bg-accent px-6 py-3 text-sm font-black uppercase tracking-wider text-accent-contrast transition hover:bg-accent"
               >
-                Create promoter page
+                Create free promoter page
               </Link>
               <Link
                 href="/admin/import"
@@ -71,24 +70,23 @@ export default function ForPromotersPage() {
                 Import calendar
               </Link>
               <Link
-                href="/weekly-poster"
+                href="/this-week"
                 className="inline-flex items-center justify-center rounded-full border border-accent/40 px-6 py-3 text-sm font-black uppercase tracking-wider text-link transition hover:border-accent hover:text-foreground"
               >
-                Weekly poster
+                Weekly guide
               </Link>
             </div>
             <p className="mt-4 text-sm text-muted">
-              {COMMUNITY_ARTIST_ACCESS_LABEL}. Promoter pages can be created while access is open.
+              {COMMUNITY_ARTIST_ACCESS_LABEL}. No credit card is required to create a page.
             </p>
           </div>
 
           <div className="agg-corner-frame border border-accent/40 bg-gradient-to-br from-[#171a12] via-surface to-[#11130e] p-6 shadow-2xl shadow-black/5">
             <div className="rounded-3xl border border-line bg-surface p-6">
               <p className="text-xs uppercase tracking-[0.28em] text-link">Promoter workflow</p>
-              <h2 className="mt-2 text-2xl font-semibold text-foreground">Coverage first, polish second</h2>
+              <h2 className="mt-2 text-2xl font-semibold text-foreground">One schedule, less busywork</h2>
               <p className="mt-4 text-sm leading-relaxed text-foreground">
-                Imported or promoter-created listings can start simple. The claim flow lets artists attach themselves later,
-                replace generic imagery, and improve public details without making duplicate events.
+                Create a page for your series, import dates from Google Calendar or a pasted schedule, then review the listings before sending them to the public calendar. Artists can claim individual shows later instead of creating duplicates.
               </p>
             </div>
           </div>

@@ -17,6 +17,11 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: node scripts/auth-onboarding-regression.js
+      - run: node scripts/profile-onboarding-regression.js
+      - run: node scripts/fan-tools.test.mjs
+      - run: TZ=America/Los_Angeles node scripts/weekly-directory-regression.cjs
+      - run: TZ=Asia/Tokyo node scripts/weekly-directory-regression.cjs
       - run: npm run build
         env:
           NEXT_PUBLIC_API_URL: https://api.alpinegrooveguide.com
