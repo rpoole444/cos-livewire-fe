@@ -554,3 +554,10 @@ for (const scenario of [
     assert.equal(body(writeRequests()[0]).dry_run, true);
   });
 }
+
+// The global setting covers all Next Image instances, including profile/admin
+// components and future call sites that forget the individual unoptimized prop.
+test('Next.js bypasses runtime image transformations across AGG', () => {
+  const config = require('../next.config.js');
+  assert.equal(config.images?.unoptimized, true);
+});
