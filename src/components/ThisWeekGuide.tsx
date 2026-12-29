@@ -18,7 +18,7 @@ const ThisWeekGuide = ({ initialRegion: region = REGION_ALL, date }: ThisWeekGui
     [weeklyEvents],
   );
   const posterSvgs = useMemo(
-    () => weeklyEvents.length ? buildPosterSvgPages(weeklyEvents, weekStart, weekEnd, region).slice(0, 1) : [],
+    () => weeklyEvents.length ? buildPosterSvgPages(weeklyEvents, weekStart, weekEnd, region, 'social') : [],
     [weeklyEvents, weekEnd, weekStart, region],
   );
   const titleRegion = getRegionLabel(region);
@@ -71,7 +71,7 @@ const ThisWeekGuide = ({ initialRegion: region = REGION_ALL, date }: ThisWeekGui
                   Submit a show
                 </Link>
                 <Link href={weeklyPosterHref(region, date)} className="rounded-xl border border-copper/70 px-4 py-3 text-center text-sm font-bold text-foreground transition hover:bg-copper/15">
-                  View poster pages
+                  View shareable poster
                 </Link>
               </div>
             </div>
@@ -165,7 +165,7 @@ const ThisWeekGuide = ({ initialRegion: region = REGION_ALL, date }: ThisWeekGui
                   ))}
                 </div>
                 <Link href={weeklyPosterHref(region, date)} className="mt-4 block rounded-xl border border-warning/50 px-4 py-3 text-center text-sm font-bold text-warning transition hover:bg-warning/10">
-                  Open printable poster pages
+                  Open poster & download
                 </Link>
               </section>
 

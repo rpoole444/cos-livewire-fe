@@ -453,6 +453,25 @@ test('weekly guide and printable poster request exact regional seven-day window 
   assert.ok(poster.root.findAll(n => n.props.dangerouslySetInnerHTML?.__html?.includes('Fixture Show 1')).length > 0);
 });
 
+test('weekly poster switches formats without refetching or losing the full calendar list', async () => {
+  const feed = Array.from({length: 120}, (_, i) => ({ ...concert(i + 1, `2027-01-0${Math.floor(i / 20) + 1}`, 'denver'), title: `Busy Week Show ${i + 1} Featuring Many Guests` }));
+  handler = req => get(req, '/api/events') ? json(feed) : undefined;
+  const instance = await mount(e(WeeklyPoster, { region: 'denver', date: '2027-01-01' }));
+  const svgs = () => instance.root.findAll(n => n.props.dangerouslySetInnerHTML?.__html?.includes('<svg'));
+  assert.equal(svgs().length, 1);
+  assert.match(content(instance), /Showing \d+ of 120 shows/);
+  assert.match(content(instance), /Busy Week Show 120/);
+  await click(instance, 'Complete guide');
+  assert.ok(svgs().length > 1);
+  assert.equal(svgs().flatMap(n => n.props.dangerouslySetInnerHTML.__html.match(/<title>/g)).length, 120);
+  await click(instance, 'All shows · long image');
+  assert.equal(svgs().length, 1);
+  assert.equal(svgs()[0].props.dangerouslySetInnerHTML.__html.match(/<title>/g).length, 120);
+  assert.equal(requests.length, 1);
+  await click(instance, 'One-page social');
+  assert.equal(svgs().length, 1);
+});
+
 test('weekly poster distinguishes loading/error from a verified empty feed and retries', async () => {
   const delayed = pending();
   let count = 0;
