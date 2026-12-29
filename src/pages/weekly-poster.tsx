@@ -1,9 +1,10 @@
 import Head from 'next/head';
 import Link from 'next/link';
 import { GetServerSideProps } from 'next';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { RegionFilterValue, getRegionLabel, normalizeRegionFilter } from '@/constants/regions';
-import { buildPosterSvgPages, formatWeeklyEventLine } from '@/util/weeklyPoster';
+import { buildWeeklyPoster, formatWeeklyEventLine, PosterFormat } from '@/util/weeklyPoster';
+import WeeklyPosterControls from '@/components/WeeklyPosterControls';
 import { resolveWeeklyStart, weeklyCalendarHref, weeklyGuideHref, weeklyPosterHref } from '@/util/weeklyRange';
 import { useWeeklyEvents } from '@/hooks/useWeeklyEvents';
 
@@ -12,10 +13,10 @@ type Props = { region: RegionFilterValue; date: string };
 const WeeklyPosterPage = ({ region, date }: Props) => {
   const { events: weeklyEvents, status, start: weekStart, end: weekEnd, retry } = useWeeklyEvents(region, date);
   const regionLabel = getRegionLabel(region);
-  const posterSvgs = useMemo(
-    () => weeklyEvents.length ? buildPosterSvgPages(weeklyEvents, weekStart, weekEnd, region) : [],
-    [weeklyEvents, weekEnd, weekStart, region],
-  );
+  const [format, setFormat] = useState<PosterFormat>('social');
+  const poster = useMemo(() => buildWeeklyPoster(weeklyEvents, weekStart, weekEnd, region, format),
+    [weeklyEvents, weekEnd, weekStart, region, format]);
+  const posterSvgs = weeklyEvents.length ? poster.pages.map(page => page.svg) : [];
 
   return (
     <>
@@ -39,11 +40,16 @@ const WeeklyPosterPage = ({ region, date }: Props) => {
             height: auto !important;
           }
           @media print {
+            @page { margin: 8mm; }
             body * { visibility: hidden !important; }
+            /* Remove non-poster content from document flow, not merely from sight. */
+            body *:not(:has(#weekly-public-print)):not(#weekly-public-print):not(#weekly-public-print *) { display: none !important; }
+            body *:has(#weekly-public-print) { margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; overflow: visible !important; border: 0 !important; display: block !important; }
+            html, body { overflow: visible !important; background: white !important; }
             #weekly-public-print, #weekly-public-print * { visibility: visible !important; }
             #weekly-public-print {
-              position: absolute !important;
-              inset: 0 auto auto 0 !important;
+              position: static !important;
+              gap: 0 !important;
               width: 100% !important;
               max-width: none !important;
               margin: 0 !important;
@@ -56,7 +62,7 @@ const WeeklyPosterPage = ({ region, date }: Props) => {
               box-shadow: none !important;
             }
             .weekly-poster-public:last-child { break-after: auto; page-break-after: auto; }
-            .weekly-poster-public svg { max-height: 95vh !important; }
+            .weekly-poster-public svg { max-height: 248mm !important; width: auto !important; max-width: 100% !important; margin: 0 auto !important; }
           }
         `}</style>
       </Head>
@@ -73,15 +79,15 @@ const WeeklyPosterPage = ({ region, date }: Props) => {
                 Open calendar
               </Link>
               <Link href={weeklyGuideHref(region, date)} className="rounded-full border border-amber-300/60 px-4 py-2 text-sm font-semibold text-amber-100 transition hover:bg-amber-500/20">Back to weekly guide</Link>
-              {posterSvgs.length > 0 && (
-                <button type="button" onClick={() => window.print()} className="rounded-full border border-amber-300/60 px-4 py-2 text-sm font-semibold text-amber-100 transition hover:bg-amber-500/20">Print / Save PDF</button>
-              )}
               <Link href="/eventSubmission" className="rounded-full border border-emerald-300/60 px-4 py-2 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-500/20">
                 Submit a show
               </Link>
             </div>
           </header>
 
+          <section className="rounded-3xl border border-amber-500/30 bg-slate-950 p-5">
+            <WeeklyPosterControls format={format} onFormat={setFormat} result={poster} filename={`alpine-groove-${region}-${date}`} />
+          </section>
           <section className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
             <div className="rounded-3xl border border-slate-800 bg-slate-950/70 p-5 sm:p-6">
               <h2 className="text-lg font-semibold text-white">{status === 'loading' ? 'Loading shows…' : status === 'error' ? 'Shows unavailable' : `${weeklyEvents.length} ${weeklyEvents.length === 1 ? 'show' : 'shows'} this week`}</h2>

@@ -1,23 +1,25 @@
 import Head from 'next/head';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { REGION_ALL } from '@/constants/regions';
+import { REGION_ALL, REGION_FILTER_OPTIONS, RegionFilterValue, normalizeRegionFilter } from '@/constants/regions';
 import { mountainDateKey } from '@/util/weeklyRange';
 import { useWeeklyEvents } from '@/hooks/useWeeklyEvents';
 import { useAdminRouteGuard } from '@/hooks/useAdminRouteGuard';
 import {
-  POSTER_HEIGHT,
-  POSTER_WIDTH,
-  buildPosterSvgPages,
+  buildWeeklyPoster,
+  PosterFormat,
   formatWeeklyEventLine,
 } from '@/util/weeklyPoster';
+import WeeklyPosterControls from '@/components/WeeklyPosterControls';
 
 const AdminPromoterPacketPage = () => {
   const { isAuthorized, loading } = useAdminRouteGuard();
-  const [date] = useState(() => mountainDateKey());
+  const [date, setDate] = useState(() => mountainDateKey());
+  const [region, setRegion] = useState<RegionFilterValue>(REGION_ALL);
+  const [format, setFormat] = useState<PosterFormat>('social');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const { events: weeklyEvents, status, start: weekStart, end: weekEnd, retry } =
-    useWeeklyEvents(REGION_ALL, date, isAuthorized);
+    useWeeklyEvents(region, date, isAuthorized);
 
   const packetText = status === 'ready' ? [
     `This week on Alpine Groove Guide (${weekStart.format('MMM D')} - ${weekEnd.format('MMM D')})`,
@@ -26,43 +28,8 @@ const AdminPromoterPacketPage = () => {
     '',
     'Full calendar: https://app.alpinegrooveguide.com',
   ].join('\n') : '';
-  const posterSvgs = useMemo(() => weeklyEvents.length ? buildPosterSvgPages(weeklyEvents, weekStart, weekEnd) : [], [weeklyEvents, weekEnd, weekStart]);
-
-  const downloadPosterPng = async () => {
-    try {
-      for (let index = 0; index < posterSvgs.length; index += 1) {
-        const svgBlob = new Blob([posterSvgs[index]], { type: 'image/svg+xml;charset=utf-8' });
-        const url = URL.createObjectURL(svgBlob);
-        const image = new Image();
-        image.crossOrigin = 'anonymous';
-        await new Promise<void>((resolve, reject) => {
-          image.onload = () => resolve();
-          image.onerror = reject;
-          image.src = url;
-        });
-
-        const canvas = document.createElement('canvas');
-        canvas.width = POSTER_WIDTH;
-        canvas.height = POSTER_HEIGHT;
-        const context = canvas.getContext('2d');
-        if (!context) throw new Error('Unable to create poster canvas.');
-        context.drawImage(image, 0, 0, POSTER_WIDTH, POSTER_HEIGHT);
-        URL.revokeObjectURL(url);
-
-        const pngUrl = canvas.toDataURL('image/png');
-        const link = document.createElement('a');
-        link.href = pngUrl;
-        link.download = `alpine-groove-weekly-poster-${weekStart.format('YYYY-MM-DD')}${posterSvgs.length > 1 ? `-page-${index + 1}` : ''}.png`;
-        link.click();
-        await new Promise((resolve) => window.setTimeout(resolve, 150));
-      }
-
-      setStatusMessage(`${posterSvgs.length} poster page${posterSvgs.length === 1 ? '' : 's'} downloaded.`);
-    } catch (error) {
-      console.error('Unable to download poster', error);
-      setStatusMessage('Unable to download poster image.');
-    }
-  };
+  const poster = useMemo(() => buildWeeklyPoster(weeklyEvents, weekStart, weekEnd, region, format), [weeklyEvents, weekEnd, weekStart, region, format]);
+  const posterSvgs = weeklyEvents.length ? poster.pages.map(page => page.svg) : [];
 
   if (loading || !isAuthorized) {
     return (
@@ -86,14 +53,19 @@ const AdminPromoterPacketPage = () => {
             height: auto !important;
           }
           @media print {
+            @page { margin: 8mm; }
             body * { visibility: hidden !important; }
+            /* Remove non-poster content from document flow, not merely from sight. */
+            body *:not(:has(#weekly-poster-print)):not(#weekly-poster-print):not(#weekly-poster-print *) { display: none !important; }
+            body *:has(#weekly-poster-print) { margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; overflow: visible !important; border: 0 !important; display: block !important; }
+            html, body { overflow: visible !important; background: white !important; }
             #weekly-poster-print, #weekly-poster-print *, .weekly-poster-print-page, .weekly-poster-print-page * {
               visibility: visible !important;
             }
             #weekly-poster-print {
-              position: absolute !important;
-              inset: 0 !important;
-              width: 100vw !important;
+              position: static !important;
+              width: 100% !important;
+              gap: 0 !important;
               max-width: none !important;
               margin: 0 !important;
               padding: 0 !important;
@@ -113,7 +85,7 @@ const AdminPromoterPacketPage = () => {
             .weekly-poster-print-page svg {
               width: 100% !important;
               height: auto !important;
-              max-height: 100vh !important;
+              max-height: 248mm !important; width: auto !important; max-width: 100% !important; margin: 0 auto !important;
             }
           }
         `}</style>
@@ -126,6 +98,16 @@ const AdminPromoterPacketPage = () => {
             <p className="mt-2 text-sm text-slate-400">
               Generate quick copy from approved events for newsletters, posts, and partner calendars.
             </p>
+            <div className="mt-5 flex flex-wrap gap-4">
+              <label className="flex flex-col gap-1 text-sm font-semibold">Region
+                <select className="rounded-xl bg-slate-900 border border-slate-600 p-2" value={region} onChange={event => setRegion(normalizeRegionFilter(event.target.value))}>
+                  {REGION_FILTER_OPTIONS.map(option => <option key={option.slug} value={option.slug}>{option.label}</option>)}
+                </select>
+              </label>
+              <label className="flex flex-col gap-1 text-sm font-semibold">Week starting
+                <input type="date" className="rounded-xl bg-slate-900 border border-slate-600 p-2" value={date} onChange={event => { if (event.target.value) setDate(event.target.value); }} />
+              </label>
+            </div>
           </header>
 
           {statusMessage && (
@@ -193,31 +175,11 @@ const AdminPromoterPacketPage = () => {
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.3em] text-amber-300">Shareable poster</p>
                 <h2 className="mt-2 text-2xl font-semibold text-white">This week&apos;s gigs, poster style</h2>
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">
-                  Save this as PNG pages for social posts, or print the full set to PDF. Long weeks automatically split across pages.
-                </p>
-                <p className="mt-1 text-xs font-semibold uppercase tracking-[0.2em] text-amber-200">
-                  {posterSvgs.length} poster page{posterSvgs.length === 1 ? '' : 's'} generated
-                </p>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">Choose a single social graphic, the full printable guide, or one long image.</p>
               </div>
-              <div className="flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  disabled={!posterSvgs.length}
-                  onClick={downloadPosterPng}
-                  className="rounded-full bg-amber-400 px-4 py-2 text-sm font-black text-slate-950 transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Download PNG pages
-                </button>
-                <button
-                  type="button"
-                  disabled={!posterSvgs.length}
-                  onClick={() => window.print()}
-                  className="rounded-full border border-amber-300/60 px-4 py-2 text-sm font-semibold text-amber-100 transition hover:bg-amber-500/20 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Print / Save PDF
-                </button>
-              </div>
+            </div>
+            <div className="mt-4">
+              <WeeklyPosterControls format={format} onFormat={setFormat} result={poster} filename={`alpine-groove-${region}-${date}`} />
             </div>
 
             <div className="mt-6 overflow-auto rounded-2xl border border-amber-500/30 bg-black/50 p-4">

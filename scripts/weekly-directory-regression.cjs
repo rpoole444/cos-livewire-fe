@@ -20,7 +20,7 @@ require.extensions['.ts'] = (mod, filename) => {
 };
 
 const { mountainDateKey, resolveWeeklyStart, weeklyRange, weeklyFeedParams, weeklyCalendarHref, weeklyGuideHref, weeklyPosterHref } = require('../src/util/weeklyRange.ts');
-const { selectWeeklyEvents, buildPosterSvgPages } = require('../src/util/weeklyPoster.ts');
+const { selectWeeklyEvents, buildPosterSvgPages, buildWeeklyPoster } = require('../src/util/weeklyPoster.ts');
 const { directoryProfileHref } = require('../src/util/directoryProfileHref.ts');
 const { REGION_ALL } = require('../src/constants/regions.ts');
 
@@ -58,6 +58,38 @@ assert.match(svg, /Dec 22 - Dec 28/);
 assert.match(svg, /Show 3/);
 assert.doesNotMatch(svg, /Show [568]/);
 assert.match(buildPosterSvgPages(results, start, end, REGION_ALL).join('\n'), /Front Range Shows/);
+// Poster formats: sparse weeks fit one social graphic; busy weeks never silently omit events.
+const sparse = buildWeeklyPoster(results, start, end, 'denver', 'social');
+assert.equal(sparse.pages.length, 1);
+assert.equal(sparse.shown, 3);
+assert.equal(sparse.pages[0].eventCount, 3);
+assert.equal(sparse.pages[0].height, 1350);
+const busy = Array.from({length: 126}, (_, i) => ({ ...ev(i, `2026-12-${22 + Math.floor(i / 18)}`, '18:30'), title: `Unique Event ${i} & Friends <Live>`, venue_name: 'A Long Venue Name with Live Music', venue_profile_city: 'Denver' }));
+const social = buildWeeklyPoster(busy, start, end, REGION_ALL, 'social');
+assert.equal(social.pages.length, 1);
+assert.ok(social.shown < busy.length && social.shown >= 7);
+assert.match(social.pages[0].svg, new RegExp(`${social.shown} OF ${busy.length} SHOWS`));
+assert.match(social.pages[0].svg, /&amp; Friends &lt;Live&gt;/);
+assert.doesNotMatch(social.pages[0].svg, /<Live>/);
+for (let date = 22; date <= 28; date++) assert.match(social.pages[0].svg, new RegExp(`DEC ${date}`));
+const complete = buildWeeklyPoster(busy, start, end, REGION_ALL, 'full');
+assert.equal(complete.shown, busy.length);
+assert.equal(complete.pages.reduce((count,p) => count + p.eventCount,0), busy.length);
+assert.ok(complete.pages.length > 1);
+const titles = complete.pages.flatMap(p => [...p.svg.matchAll(/<title>(.*?)<\/title>/g)].map(m => m[1]));
+assert.equal(titles.length, busy.length);
+assert.equal(new Set(titles).size, busy.length);
+const tall = buildWeeklyPoster(busy, start, end, REGION_ALL, 'tall');
+assert.equal(tall.pages.length, 1);
+assert.equal(tall.pages[0].eventCount, busy.length);
+assert.ok(tall.pages[0].height > 1350 && tall.pages[0].height <= 16000);
+const veryLong = buildWeeklyPoster([{ ...results[0], title: 'X'.repeat(500), venue_name: 'Y'.repeat(500) }], start, end, 'denver', 'social');
+assert.match(veryLong.pages[0].svg, /…/);
+for (const result of [sparse, social, complete, tall, veryLong]) for (const page of result.pages) {
+  // Bounds: all rendered event and header text must be above footer; footer labels below.
+  const body = page.svg.split('<text x="48" y="250"')[1].split(`<rect y="${page.height - 108}"`)[0];
+  for (const match of body.matchAll(/<text x="[^"]+" y="(\d+(?:\.\d+)?)"/g)) assert.ok(Number(match[1]) < page.height - 108);
+}
 assert.deepEqual(directoryProfileHref({ slug: 'poole-and-the-gang', display_name: 'Reid Poole' }), { href: '/artists/poole-and-the-gang', valid: true });
 const legacy = directoryProfileHref({ slug: 'https://www.nickdavey.com/', display_name: 'Nick Davey', home_region: 'colorado-springs' });
 assert.deepEqual(legacy, { href: '/?view=all&region=colorado-springs&q=Nick+Davey', valid: false });
