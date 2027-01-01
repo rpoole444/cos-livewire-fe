@@ -4,10 +4,30 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 const acts = [
-  { name: "Ian Ferguson’s Dust Bowl Refugees", note: 'Roots, rock and organ grooves' },
-  { name: 'Bangers Only!', note: 'Dance-floor favorites' },
-  { name: 'Poole & The Gang', note: 'New Orleans R&B, funk and originals' },
-  { name: 'Matt Horanzy All-Star Jam', note: 'A late-night celebration with local musicians' },
+  {
+    "name": "Ian Ferguson’s Dust Bowl Refugees",
+    "note": "Roots, rock and organ grooves",
+    "href": "https://pikespeakbulletin.org/education/ute-pass-elementary-school-teacher-ian-ferguson/",
+    "label": "Read about Ian"
+  },
+  {
+    "name": "Bangers Only!",
+    "note": "Dance-floor favorites",
+    "href": "https://www.facebook.com/profile.php?id=61595259794805",
+    "label": "Bangers Only! on Facebook"
+  },
+  {
+    "name": "Poole & The Gang",
+    "note": "New Orleans R&B, funk and originals",
+    "href": "https://www.reidpoole.com/bands/poole-and-the-gang",
+    "label": "Visit Poole & The Gang"
+  },
+  {
+    "name": "Matt Horanzy All-Star Jam",
+    "note": "A late-night celebration with local musicians",
+    "href": "https://www.coloradocollege.edu/basics/contact/directory/people/horanzy_matt.html",
+    "label": "About Matt"
+  }
 ];
 
 // Owner-approved unlisted production preview. Do not add to navigation, sitemap,
@@ -82,6 +102,9 @@ export default function GetDownBallPreview() {
                 <div>
                   <h3 className="text-lg font-black leading-tight text-foreground">{act.name}</h3>
                   <p className="mt-1 text-sm text-muted">{act.note}</p>
+                  <a href={act.href} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center font-bold text-link underline hover:no-underline">
+                    {act.label} <span aria-hidden="true" className="ml-1">↗</span><span className="sr-only"> (opens in a new tab)</span>
+                  </a>
                 </div>
               </li>
             ))}

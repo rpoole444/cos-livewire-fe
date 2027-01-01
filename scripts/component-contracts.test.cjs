@@ -610,6 +610,14 @@ test('Get Down Ball production preview stays unlisted and disables prelaunch act
     assert.match(html, /disabled=""[^>]*>Tickets coming later/);
     assert.match(html, /disabled=""[^>]*>Signup not open yet/);
     assert.doesNotMatch(html, /<form|type="email"|type="submit"/);
+    for (const href of [
+  "https://pikespeakbulletin.org/education/ute-pass-elementary-school-teacher-ian-ferguson/",
+  "https://www.facebook.com/profile.php?id=61595259794805",
+  "https://www.reidpoole.com/bands/poole-and-the-gang",
+  "https://www.coloradocollege.edu/basics/contact/directory/people/horanzy_matt.html"
+]) {
+      assert.ok(html.includes('href="' + href + '" target="_blank" rel="noopener noreferrer"'), 'Missing safe artist link: ' + href);
+    }
     assert.equal(requests.length, 0);
   } finally {
     if (previous === undefined) delete process.env.VERCEL_ENV;
