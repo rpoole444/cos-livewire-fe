@@ -10,12 +10,11 @@ const acts = [
   { name: 'Matt Horanzy All-Star Jam', note: 'A late-night celebration with local musicians' },
 ];
 
-// The event is not announced. Protect the production route even if this draft
-// is accidentally merged. Remove this guard only when the event is confirmed.
+// Owner-approved unlisted production preview. Do not add to navigation, sitemap,
+// public event listings, or indexing until the event is confirmed.
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   res.setHeader('Cache-Control', 'private, no-store');
-  if (process.env.VERCEL_ENV === 'production') return { notFound: true };
   return { props: {} };
 };
 
@@ -23,16 +22,16 @@ export default function GetDownBallPreview() {
   return (
     <>
       <Head>
-        <title>The Get Down Ball | Private event proposal | Alpine Groove Guide</title>
+        <title>The Get Down Ball | Unlisted event proposal | Alpine Groove Guide</title>
         <meta name="description" content="A proposed Colorado Springs Mardi Gras dance party from Krewe of the Inclined." />
         <meta name="robots" content="noindex,nofollow" />
         <meta property="og:title" content="The Get Down Ball — event proposal" />
-        <meta property="og:description" content="Private planning preview. Date, venue, lineup and tickets are not final." />
+        <meta property="og:description" content="Unlisted planning preview. Date, venue, lineup and tickets are not final." />
       </Head>
       <div className="mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-6 sm:py-10">
         <p className="rounded-xl border border-amber-800/40 bg-amber-100 px-4 py-3 text-sm font-bold leading-6 text-amber-950">
           <span className="mr-2 rounded bg-amber-950 px-2 py-1 text-xs uppercase tracking-wide text-white">Proposal</span>
-          Private planning preview · Venue, lineup and ticket details are pending final confirmation.
+          Unlisted planning preview · Venue, lineup and ticket details are pending final confirmation.
         </p>
 
         <section aria-labelledby="ball-title" className="overflow-hidden rounded-3xl border border-[#c9962e] bg-[#241329] text-[#fff8dc] shadow-xl">

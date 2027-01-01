@@ -582,14 +582,14 @@ test('Next.js bypasses runtime image transformations across AGG', () => {
 });
 
 
-test('Get Down Ball preview remains non-public on production and disables prelaunch actions', async () => {
+test('Get Down Ball production preview stays unlisted and disables prelaunch actions', async () => {
   const { default: Preview, getServerSideProps } = require('../src/pages/get-down-ball.tsx');
   const previous = process.env.VERCEL_ENV;
   try {
     const headers = {};
     const ctx = { res: { setHeader: (k, v) => { headers[k] = v; } } };
     process.env.VERCEL_ENV = 'production';
-    assert.deepEqual(await getServerSideProps(ctx), { notFound: true });
+    assert.deepEqual(await getServerSideProps(ctx), { props: {} });
     process.env.VERCEL_ENV = 'preview';
     assert.deepEqual(await getServerSideProps(ctx), { props: {} });
     assert.equal(headers['X-Robots-Tag'], 'noindex, nofollow');
@@ -603,7 +603,7 @@ test('Get Down Ball preview remains non-public on production and disables prelau
     } finally {
       globalThis.window = fakeWindow;
     }
-    assert.match(html, /Private planning preview/);
+    assert.match(html, /Unlisted planning preview/);
     assert.match(html, /pending final confirmation/);
     assert.match(html, /name="robots" content="noindex,nofollow"/);
     assert.match(html, /poster-concept\.webp/);
