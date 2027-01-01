@@ -580,3 +580,31 @@ test('Next.js bypasses runtime image transformations across AGG', () => {
   const config = require('../next.config.js');
   assert.equal(config.images?.unoptimized, true);
 });
+
+
+test('Get Down Ball preview remains non-public on production and disables prelaunch actions', async () => {
+  const { default: Preview, getServerSideProps } = require('../src/pages/get-down-ball.tsx');
+  const previous = process.env.VERCEL_ENV;
+  try {
+    const headers = {};
+    const ctx = { res: { setHeader: (k, v) => { headers[k] = v; } } };
+    process.env.VERCEL_ENV = 'production';
+    assert.deepEqual(await getServerSideProps(ctx), { notFound: true });
+    process.env.VERCEL_ENV = 'preview';
+    assert.deepEqual(await getServerSideProps(ctx), { props: {} });
+    assert.equal(headers['X-Robots-Tag'], 'noindex, nofollow');
+    assert.equal(headers['Cache-Control'], 'private, no-store');
+    const html = require('react-dom/server').renderToStaticMarkup(e(Preview));
+    assert.match(html, /Private planning preview/);
+    assert.match(html, /pending final confirmation/);
+    assert.match(html, /name="robots" content="noindex,nofollow"/);
+    assert.match(html, /poster-concept\.webp/);
+    assert.match(html, /disabled=""[^>]*>Tickets coming later/);
+    assert.match(html, /disabled=""[^>]*>Signup not open yet/);
+    assert.doesNotMatch(html, /<form|type="email"|type="submit"/);
+    assert.equal(requests.length, 0);
+  } finally {
+    if (previous === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = previous;
+  }
+});
