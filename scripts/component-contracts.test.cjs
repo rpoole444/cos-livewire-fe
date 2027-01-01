@@ -594,7 +594,15 @@ test('Get Down Ball preview remains non-public on production and disables prelau
     assert.deepEqual(await getServerSideProps(ctx), { props: {} });
     assert.equal(headers['X-Robots-Tag'], 'noindex, nofollow');
     assert.equal(headers['Cache-Control'], 'private, no-store');
-    const html = require('react-dom/server').renderToStaticMarkup(e(Preview));
+    // Render as actual server HTML, without the minimal client-side window fixture.
+    const fakeWindow = globalThis.window;
+    let html;
+    delete globalThis.window;
+    try {
+      html = require('react-dom/server').renderToStaticMarkup(e(Preview));
+    } finally {
+      globalThis.window = fakeWindow;
+    }
     assert.match(html, /Private planning preview/);
     assert.match(html, /pending final confirmation/);
     assert.match(html, /name="robots" content="noindex,nofollow"/);
