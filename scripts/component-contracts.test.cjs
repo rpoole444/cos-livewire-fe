@@ -580,3 +580,47 @@ test('Next.js bypasses runtime image transformations across AGG', () => {
   const config = require('../next.config.js');
   assert.equal(config.images?.unoptimized, true);
 });
+
+
+test('Get Down Ball production preview stays unlisted and disables prelaunch actions', async () => {
+  const { default: Preview, getServerSideProps } = require('../src/pages/get-down-ball.tsx');
+  const previous = process.env.VERCEL_ENV;
+  try {
+    const headers = {};
+    const ctx = { res: { setHeader: (k, v) => { headers[k] = v; } } };
+    process.env.VERCEL_ENV = 'production';
+    assert.deepEqual(await getServerSideProps(ctx), { props: {} });
+    process.env.VERCEL_ENV = 'preview';
+    assert.deepEqual(await getServerSideProps(ctx), { props: {} });
+    assert.equal(headers['X-Robots-Tag'], 'noindex, nofollow');
+    assert.equal(headers['Cache-Control'], 'private, no-store');
+    // Render as actual server HTML, without the minimal client-side window fixture.
+    const fakeWindow = globalThis.window;
+    let html;
+    delete globalThis.window;
+    try {
+      html = require('react-dom/server').renderToStaticMarkup(e(Preview));
+    } finally {
+      globalThis.window = fakeWindow;
+    }
+    assert.match(html, /Unlisted planning preview/);
+    assert.match(html, /pending final confirmation/);
+    assert.match(html, /name="robots" content="noindex,nofollow"/);
+    assert.match(html, /poster-concept\.webp/);
+    assert.match(html, /disabled=""[^>]*>Tickets coming later/);
+    assert.match(html, /disabled=""[^>]*>Signup not open yet/);
+    assert.doesNotMatch(html, /<form|type="email"|type="submit"/);
+    for (const href of [
+  "https://pikespeakbulletin.org/education/ute-pass-elementary-school-teacher-ian-ferguson/",
+  "https://www.facebook.com/profile.php?id=61595259794805",
+  "https://www.reidpoole.com/bands/poole-and-the-gang",
+  "https://www.coloradocollege.edu/basics/contact/directory/people/horanzy_matt.html"
+]) {
+      assert.ok(html.includes('href="' + href + '" target="_blank" rel="noopener noreferrer"'), 'Missing safe artist link: ' + href);
+    }
+    assert.equal(requests.length, 0);
+  } finally {
+    if (previous === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = previous;
+  }
+});
